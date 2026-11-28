@@ -1,165 +1,248 @@
 import React, { useState } from 'react';
-import { useJobContext } from '../context/JobContext';
-import { DEMO_PROFILES } from '../data/demoProfiles';
-import { Briefcase, User, Bookmark, FileText, ChevronDown, Menu, X, LogIn, LogOut, Sparkles } from 'lucide-react';
+import { useJobContext, type AppView } from '../context/JobContext';
+import { BrandLogo } from './BrandLogo';
+import {
+  Briefcase,
+  User,
+  ChevronDown,
+  Menu,
+  X,
+  LogIn,
+  LogOut,
+  UserPlus,
+  Clock,
+  ShieldCheck,
+} from 'lucide-react';
+import { formatSessionCountdown, getSessionTimerUrgency } from '../utils/sessionTimer';
 
 export const Navbar: React.FC = () => {
   const {
     activeView,
     setActiveView,
+    openAuthPage,
     currentUser,
-    savedJobIds,
+    remainingSeconds,
     applications,
-    switchPersona,
+    jobs,
     logoutUser,
-    setAuthModalOpen,
   } = useJobContext();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [personaDropdownOpen, setPersonaDropdownOpen] = useState(false);
+  const [accountDropdownOpen, setAccountDropdownOpen] = useState(false);
 
-  const handleNavClick = (view: 'home' | 'jobs' | 'dashboard' | 'about') => {
+  const timerUrgency = getSessionTimerUrgency(remainingSeconds);
+
+  const handleNavClick = (view: AppView) => {
     setActiveView(view);
     setMobileMenuOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const renderTimerBadge = (testId: string, compact = false) => {
+    if (!currentUser || remainingSeconds <= 0) return null;
+
+    const badgeStyle =
+      timerUrgency === 'critical'
+        ? 'animate-red-blink bg-red-600 border-red-300 text-white'
+        : timerUrgency === 'warning'
+        ? 'bg-red-600 border-red-400 text-white shadow-[0_0_12px_rgba(239,68,68,0.7)]'
+        : 'bg-[#12372F] border-[#23594D] text-amber-300';
+
+    const titleText =
+      timerUrgency === 'critical'
+        ? 'Final minute! Session auto-logs out at 00:00'
+        : timerUrgency === 'warning'
+        ? 'Under 2 minutes remaining in your session'
+        : '30-minute login session timer — automatic logout at 00:00';
+
+    return (
+      <div
+        data-testid={testId}
+        data-timer-state={timerUrgency}
+        title={titleText}
+        aria-label={`Session expires in ${formatSessionCountdown(remainingSeconds)}`}
+        className={`flex items-center gap-1.5 ${
+          compact ? 'px-2 py-1 text-[11px]' : 'px-3 py-1.5 text-xs'
+        } rounded-lg border font-mono font-bold tabular-nums whitespace-nowrap shrink-0 transition-colors ${badgeStyle}`}
+      >
+        <span className="relative flex h-2.5 w-2.5 shrink-0 items-center justify-center">
+          {timerUrgency === 'critical' && (
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-200 opacity-90" />
+          )}
+          <span
+            className={`relative inline-flex rounded-full h-2 w-2 ${
+              timerUrgency === 'critical'
+                ? 'bg-white'
+                : timerUrgency === 'warning'
+                ? 'bg-red-200 ring-2 ring-red-400'
+                : 'bg-emerald-400'
+            }`}
+          />
+        </span>
+        <Clock className="w-3.5 h-3.5 shrink-0" />
+        <span>{formatSessionCountdown(remainingSeconds)}</span>
+      </div>
+    );
+  };
+
   return (
-    <header className="sticky top-0 z-40 bg-[#0a192f] text-white border-b border-slate-800 shadow-md">
+    <header className="sticky top-0 z-40 bg-[#0B2620] text-white border-b border-[#1A433A] shadow-md">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 gap-8">
+        <div className="flex items-center justify-between h-16 gap-3">
           {/* Zone 1: Brand Wordmark */}
           <div className="flex items-center gap-3 shrink-0">
             <button
-              onClick={() => handleNavClick('home')}
+              onClick={() => handleNavClick(currentUser ? 'home' : 'auth')}
               className="flex items-center gap-2.5 text-left focus:outline-none group"
               aria-label="KaushalSetu AI Home"
             >
-              <div className="w-10 h-10 rounded-lg bg-teal-500 flex items-center justify-center text-slate-950 font-bold shadow-sm">
-                <Sparkles className="w-5 h-5 text-slate-950" />
-              </div>
-              <div>
-                <span className="text-xl font-extrabold tracking-tight text-white block leading-tight">
-                  KaushalSetu <span className="text-teal-400">AI</span>
-                </span>
-                <span className="text-[11px] text-slate-400 font-medium tracking-wide block">
-                  Bridge Your Skills to Your Future
-                </span>
-              </div>
+              <BrandLogo size="md" />
+              <span className="text-xl font-extrabold tracking-tight text-white whitespace-nowrap shrink-0">
+                KaushalSetu <span className="text-amber-400">AI</span>
+              </span>
             </button>
           </div>
 
-          {/* Zone 2: Navigation Links (single-line, clean typography) */}
-          <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-300">
+          {/* Zone 2: Navigation Links */}
+          <nav className="hidden md:flex items-center gap-5 text-sm font-medium text-[#D1E6E0]">
             <button
               onClick={() => handleNavClick('home')}
-              className={`hover:text-teal-300 transition-colors whitespace-nowrap shrink-0 ${
-                activeView === 'home' ? 'text-teal-400 font-semibold' : ''
+              className={`hover:text-amber-300 transition-colors whitespace-nowrap shrink-0 ${
+                activeView === 'home' ? 'text-amber-400 font-semibold' : ''
               }`}
             >
               Home
             </button>
             <button
               onClick={() => handleNavClick('jobs')}
-              className={`hover:text-teal-300 transition-colors whitespace-nowrap shrink-0 ${
-                activeView === 'jobs' ? 'text-teal-400 font-semibold' : ''
+              className={`hover:text-amber-300 transition-colors whitespace-nowrap shrink-0 ${
+                activeView === 'jobs' ? 'text-amber-400 font-semibold' : ''
               }`}
             >
-              Find Jobs & Internships
+              Find Jobs
             </button>
             <button
               onClick={() => handleNavClick('dashboard')}
-              className={`flex items-center gap-1.5 hover:text-teal-300 transition-colors whitespace-nowrap shrink-0 ${
-                activeView === 'dashboard' ? 'text-teal-400 font-semibold' : ''
+              className={`flex items-center gap-1.5 hover:text-amber-300 transition-colors whitespace-nowrap shrink-0 ${
+                activeView === 'dashboard' ? 'text-amber-400 font-semibold' : ''
               }`}
             >
-              Candidate Dashboard
+              Dashboard
               {applications.length > 0 && (
-                <span className="bg-teal-500/20 text-teal-300 text-xs px-1.5 py-0.5 rounded font-mono tabular-nums">
+                <span className="bg-amber-400/20 text-amber-300 text-xs px-1.5 py-0.5 rounded font-mono tabular-nums">
                   {applications.length}
                 </span>
               )}
             </button>
             <button
               onClick={() => handleNavClick('about')}
-              className={`hover:text-teal-300 transition-colors whitespace-nowrap shrink-0 ${
-                activeView === 'about' ? 'text-teal-400 font-semibold' : ''
+              className={`hover:text-amber-300 transition-colors whitespace-nowrap shrink-0 ${
+                activeView === 'about' ? 'text-amber-400 font-semibold' : ''
               }`}
             >
-              Project Overview
+              Overview
+            </button>
+            <button
+              onClick={() => handleNavClick('admin')}
+              className={`flex items-center gap-1 hover:text-amber-300 transition-colors whitespace-nowrap shrink-0 ${
+                activeView === 'admin' ? 'text-amber-400 font-semibold' : ''
+              }`}
+            >
+              <ShieldCheck className="w-3.5 h-3.5 text-amber-400" />
+              <span>Admin</span>
             </button>
           </nav>
 
-          {/* Zone 3: Primary Actions & Profile Switcher */}
-          <div className="hidden md:flex items-center gap-4 shrink-0">
+          {/* Zone 3: Candidate Account Menu + Top-Right Session Timer */}
+          <div className="hidden md:flex items-center gap-2.5 shrink-0">
             {currentUser ? (
               <div className="relative">
                 <button
-                  onClick={() => setPersonaDropdownOpen(!personaDropdownOpen)}
-                  className="flex items-center gap-2.5 px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-800 border border-slate-700 text-xs text-slate-200 transition-colors"
-                  aria-expanded={personaDropdownOpen}
+                  onClick={() => setAccountDropdownOpen(!accountDropdownOpen)}
+                  className="flex items-center gap-2.5 px-3 py-1.5 rounded-lg bg-[#12372F] hover:bg-[#17463C] border border-[#23594D] text-xs text-white transition-colors"
+                  aria-expanded={accountDropdownOpen}
                   aria-haspopup="true"
                 >
-                  <div className="w-6 h-6 rounded-full bg-teal-600/80 text-white flex items-center justify-center font-semibold text-[11px]">
+                  <div className="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center font-semibold text-[11px]">
                     {currentUser.name.charAt(0)}
                   </div>
                   <div className="text-left">
-                    <div className="font-semibold text-slate-100 truncate max-w-[120px]">{currentUser.name}</div>
-                    <div className="text-[10px] text-teal-400">{currentUser.district}, {currentUser.state}</div>
+                    <div className="font-semibold text-white truncate max-w-[120px]">{currentUser.name}</div>
+                    <div className="text-[10px] text-amber-300 truncate max-w-[140px]">
+                      {currentUser.district}, {currentUser.state}
+                    </div>
                   </div>
-                  <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+                  <ChevronDown className="w-3.5 h-3.5 text-[#A8CBC2]" />
                 </button>
 
-                {personaDropdownOpen && (
+                {accountDropdownOpen && (
                   <div
-                    className="absolute right-0 mt-2 w-72 bg-slate-900 border border-slate-700 rounded-xl shadow-xl py-2 z-50 text-slate-200"
-                    onMouseLeave={() => setPersonaDropdownOpen(false)}
+                    className="absolute right-0 mt-2 w-72 bg-[#0E2F28] border border-[#23594D] rounded-xl shadow-xl py-2 z-50 text-slate-200"
+                    onMouseLeave={() => setAccountDropdownOpen(false)}
                   >
-                    <div className="px-4 py-2 border-b border-slate-800">
-                      <p className="text-xs text-slate-400">Current Candidate Profile</p>
-                      <p className="text-sm font-bold text-white">{currentUser.name}</p>
-                      <p className="text-xs text-slate-400 truncate">{currentUser.education}</p>
-                    </div>
-
-                    <div className="px-4 py-2 text-xs font-semibold text-slate-400 uppercase tracking-wider">
-                      Switch Demo Candidate
-                    </div>
-                    {DEMO_PROFILES.map((profile) => (
-                      <button
-                        key={profile.id}
-                        onClick={() => {
-                          switchPersona(profile.id);
-                          setPersonaDropdownOpen(false);
-                        }}
-                        className={`w-full text-left px-4 py-2 text-xs hover:bg-slate-800 transition-colors flex items-center justify-between ${
-                          currentUser.id === profile.id ? 'bg-teal-950/40 text-teal-300 font-medium' : 'text-slate-300'
-                        }`}
-                      >
-                        <div>
-                          <div className="font-medium">{profile.name}</div>
-                          <div className="text-[11px] text-slate-400">{profile.district} · {profile.targetRole}</div>
+                    <div className="px-4 py-2.5 border-b border-[#1D4B41]">
+                      <p className="text-[11px] text-[#9CC2B8]">Active Candidate</p>
+                      <p className="text-sm font-bold text-white mt-0.5">{currentUser.name}</p>
+                      <p className="text-xs text-[#9CC2B8] truncate">{currentUser.education}</p>
+                      <p className="text-[11px] text-[#8BB4A9] truncate mt-0.5">{currentUser.email}</p>
+                      {remainingSeconds > 0 && (
+                        <div
+                          className={`mt-1.5 inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-mono tabular-nums border ${
+                            timerUrgency === 'critical'
+                              ? 'animate-red-blink bg-red-600 border-red-300 text-white'
+                              : timerUrgency === 'warning'
+                              ? 'bg-red-600 border-red-400 text-white'
+                              : 'bg-[#12372F] border-[#23594D] text-amber-300'
+                          }`}
+                        >
+                          <Clock className="w-3 h-3 shrink-0" />
+                          <span>Session expires in {formatSessionCountdown(remainingSeconds)}</span>
                         </div>
-                        {currentUser.id === profile.id && <span className="text-teal-400 text-xs">Active</span>}
-                      </button>
-                    ))}
+                      )}
+                    </div>
 
-                    <div className="border-t border-slate-800 mt-2 pt-2 px-2 flex flex-col gap-1">
+                    <div className="mt-1.5 px-2 flex flex-col gap-1">
                       <button
                         onClick={() => {
                           handleNavClick('dashboard');
-                          setPersonaDropdownOpen(false);
+                          setAccountDropdownOpen(false);
                         }}
-                        className="w-full text-left px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-800 rounded flex items-center gap-2"
+                        className="w-full text-left px-3 py-2 text-xs text-slate-200 hover:bg-[#164238] rounded flex items-center gap-2"
                       >
-                        <User className="w-3.5 h-3.5 text-teal-400" />
-                        Manage Profile & Skills
+                        <User className="w-3.5 h-3.5 text-amber-400" />
+                        Manage Profile &amp; Skills
                       </button>
+
                       <button
                         onClick={() => {
-                          logoutUser();
-                          setPersonaDropdownOpen(false);
+                          openAuthPage('signup');
+                          setAccountDropdownOpen(false);
                         }}
-                        className="w-full text-left px-3 py-1.5 text-xs text-rose-300 hover:bg-rose-950/30 rounded flex items-center gap-2"
+                        className="w-full text-left px-3 py-2 text-xs text-amber-300 hover:bg-[#164238] rounded flex items-center gap-2"
+                      >
+                        <UserPlus className="w-3.5 h-3.5 text-amber-400" />
+                        Create New Account (Sign Up)
+                      </button>
+
+                      <button
+                        onClick={() => {
+                          openAuthPage('login');
+                          setAccountDropdownOpen(false);
+                        }}
+                        className="w-full text-left px-3 py-2 text-xs text-slate-200 hover:bg-[#164238] rounded flex items-center gap-2"
+                      >
+                        <LogIn className="w-3.5 h-3.5 text-emerald-400" />
+                        Sign In with Another Account
+                      </button>
+
+                      <div className="border-t border-[#1D4B41] my-1" />
+
+                      <button
+                        onClick={async () => {
+                          await logoutUser();
+                          setAccountDropdownOpen(false);
+                        }}
+                        className="w-full text-left px-3 py-2 text-xs text-rose-300 hover:bg-rose-950/40 rounded flex items-center gap-2"
                       >
                         <LogOut className="w-3.5 h-3.5 text-rose-400" />
                         Log Out
@@ -169,29 +252,46 @@ export const Navbar: React.FC = () => {
                 )}
               </div>
             ) : (
-              <button
-                onClick={() => setAuthModalOpen(true, 'login')}
-                className="flex items-center gap-1.5 text-xs font-medium text-slate-300 hover:text-white px-3 py-2 rounded-lg hover:bg-slate-800 transition-colors"
-              >
-                <LogIn className="w-4 h-4 text-teal-400" />
-                Sign In
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => openAuthPage('login')}
+                  className={`flex items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-lg transition-colors ${
+                    activeView === 'auth'
+                      ? 'bg-[#143D34] text-amber-300 font-semibold'
+                      : 'text-[#D1E6E0] hover:text-white hover:bg-[#143D34]'
+                  }`}
+                >
+                  <LogIn className="w-4 h-4 text-amber-400" />
+                  Sign In
+                </button>
+                <button
+                  onClick={() => openAuthPage('signup')}
+                  className="flex items-center gap-1.5 text-xs font-semibold text-amber-300 hover:text-amber-200 px-3 py-2 rounded-lg border border-[#23594D] hover:bg-[#143D34] transition-colors"
+                >
+                  <UserPlus className="w-3.5 h-3.5" />
+                  Sign Up
+                </button>
+              </div>
             )}
 
             <button
               onClick={() => handleNavClick('jobs')}
-              className="px-4 py-2 text-xs font-semibold text-slate-950 bg-teal-400 hover:bg-teal-300 rounded-lg transition-colors whitespace-nowrap shadow-sm flex items-center gap-1.5"
+              className="px-3.5 py-2 text-xs font-bold text-[#0B2620] bg-amber-400 hover:bg-amber-300 rounded-lg transition-colors whitespace-nowrap shadow-sm flex items-center gap-1.5"
             >
               <Briefcase className="w-3.5 h-3.5" />
-              Explore 18+ Openings
+              Explore {jobs.length}+ Openings
             </button>
+
+            {/* Top-Right Corner Session Countdown Timer */}
+            {renderTimerBadge('navbar-session-timer')}
           </div>
 
-          {/* Mobile menu toggle */}
-          <div className="flex md:hidden items-center gap-2">
+          {/* Mobile Top-Right Corner: Live Session Timer + Hamburger */}
+          <div className="flex md:hidden items-center gap-2 shrink-0">
+            {renderTimerBadge('mobile-session-timer', true)}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 text-slate-300 hover:text-white rounded-lg focus:outline-none"
+              className="p-2 text-[#D1E6E0] hover:text-white rounded-lg focus:outline-none"
               aria-label="Toggle Navigation Menu"
             >
               {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -202,76 +302,118 @@ export const Navbar: React.FC = () => {
 
       {/* Mobile dropdown menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-slate-800 bg-[#0a192f] px-4 pt-3 pb-6 space-y-3">
+        <div className="md:hidden border-t border-[#1A433A] bg-[#0B2620] px-4 pt-3 pb-6 space-y-3">
           <div className="flex flex-col space-y-2 text-sm">
             <button
               onClick={() => handleNavClick('home')}
-              className={`text-left py-2 px-3 rounded-lg ${activeView === 'home' ? 'bg-teal-950 text-teal-300 font-semibold' : 'text-slate-300'}`}
+              className={`text-left py-2 px-3 rounded-lg ${activeView === 'home' ? 'bg-[#143D34] text-amber-300 font-semibold' : 'text-[#D1E6E0]'}`}
             >
               Home
             </button>
             <button
               onClick={() => handleNavClick('jobs')}
-              className={`text-left py-2 px-3 rounded-lg ${activeView === 'jobs' ? 'bg-teal-950 text-teal-300 font-semibold' : 'text-slate-300'}`}
+              className={`text-left py-2 px-3 rounded-lg ${activeView === 'jobs' ? 'bg-[#143D34] text-amber-300 font-semibold' : 'text-[#D1E6E0]'}`}
             >
-              Find Jobs & Internships
+              Find Jobs &amp; Internships
             </button>
             <button
               onClick={() => handleNavClick('dashboard')}
               className={`text-left py-2 px-3 rounded-lg flex items-center justify-between ${
-                activeView === 'dashboard' ? 'bg-teal-950 text-teal-300 font-semibold' : 'text-slate-300'
+                activeView === 'dashboard' ? 'bg-[#143D34] text-amber-300 font-semibold' : 'text-[#D1E6E0]'
               }`}
             >
               <span>Candidate Dashboard</span>
               {applications.length > 0 && (
-                <span className="bg-teal-500/20 text-teal-300 text-xs px-2 py-0.5 rounded font-mono">
+                <span className="bg-amber-400/20 text-amber-300 text-xs px-2 py-0.5 rounded font-mono">
                   {applications.length} applied
                 </span>
               )}
             </button>
             <button
               onClick={() => handleNavClick('about')}
-              className={`text-left py-2 px-3 rounded-lg ${activeView === 'about' ? 'bg-teal-950 text-teal-300 font-semibold' : 'text-slate-300'}`}
+              className={`text-left py-2 px-3 rounded-lg ${activeView === 'about' ? 'bg-[#143D34] text-amber-300 font-semibold' : 'text-[#D1E6E0]'}`}
             >
               Project Overview
             </button>
+            <button
+              onClick={() => handleNavClick('admin')}
+              className={`text-left py-2 px-3 rounded-lg flex items-center gap-1.5 ${
+                activeView === 'admin' ? 'bg-[#143D34] text-amber-300 font-semibold' : 'text-[#D1E6E0]'
+              }`}
+            >
+              <ShieldCheck className="w-3.5 h-3.5 text-amber-400" />
+              <span>Admin Controls</span>
+            </button>
           </div>
 
-          <div className="pt-3 border-t border-slate-800">
+          <div className="pt-3 border-t border-[#1A433A]">
             {currentUser ? (
               <div className="space-y-2">
-                <div className="text-xs text-slate-400 px-3">Signed in as {currentUser.name} ({currentUser.district})</div>
-                <div className="flex gap-2">
+                <div className="flex items-center justify-between gap-2 text-xs text-[#9CC2B8] px-3">
+                  <span className="truncate">
+                    Signed in as {currentUser.name} ({currentUser.district}, {currentUser.state})
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-2">
                   <button
                     onClick={() => {
                       handleNavClick('dashboard');
                       setMobileMenuOpen(false);
                     }}
-                    className="flex-1 text-center py-2 bg-slate-800 text-xs text-slate-200 rounded-lg"
+                    className="flex-1 text-center py-2 bg-[#12372F] text-xs text-slate-200 rounded-lg"
                   >
                     My Profile
                   </button>
                   <button
                     onClick={() => {
-                      logoutUser();
+                      openAuthPage('login');
                       setMobileMenuOpen(false);
                     }}
-                    className="py-2 px-4 bg-slate-800 text-xs text-rose-300 rounded-lg"
+                    className="py-2 px-3 bg-[#12372F] text-xs text-slate-200 rounded-lg"
+                  >
+                    Sign In
+                  </button>
+                  <button
+                    onClick={() => {
+                      openAuthPage('signup');
+                      setMobileMenuOpen(false);
+                    }}
+                    className="py-2 px-3 bg-[#12372F] text-xs text-amber-300 rounded-lg"
+                  >
+                    Sign Up
+                  </button>
+                  <button
+                    onClick={async () => {
+                      await logoutUser();
+                      setMobileMenuOpen(false);
+                    }}
+                    className="py-2 px-3 bg-[#12372F] text-xs text-rose-300 rounded-lg"
                   >
                     Logout
                   </button>
                 </div>
               </div>
             ) : (
-              <button
-                onClick={() => {
-                  setAuthModalOpen(true, 'login');
-                  setMobileMenuOpen(false);
-                }}
-                className="w-full py-2.5 bg-teal-400 text-slate-950 font-semibold text-xs rounded-lg"
-              >
-                Sign In / Sign Up
-              </button>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => {
+                    openAuthPage('login');
+                    setMobileMenuOpen(false);
+                  }}
+                  className="flex-1 py-2.5 bg-amber-400 text-[#0B2620] font-bold text-xs rounded-lg"
+                >
+                  Sign In
+                </button>
+                <button
+                  onClick={() => {
+                    openAuthPage('signup');
+                    setMobileMenuOpen(false);
+                  }}
+                  className="flex-1 py-2.5 bg-[#12372F] text-amber-300 border border-[#23594D] font-bold text-xs rounded-lg"
+                >
+                  Sign Up
+                </button>
+              </div>
             )}
           </div>
         </div>

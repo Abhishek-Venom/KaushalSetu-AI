@@ -44,6 +44,8 @@ export interface UserProfile {
   languages: string[];
   resumeUploaded: boolean;
   resumeFileName?: string;
+  resumeFileSize?: string;
+  suspended?: boolean;
 }
 
 export interface Application {
@@ -57,6 +59,20 @@ export interface Application {
   applicantPhone: string;
   coverNote?: string;
   expectedSalary?: string;
+}
+
+export interface AdminCandidateSummary {
+  profile: UserProfile;
+  savedCount: number;
+  applicationCount: number;
+  createdAt: string;
+}
+
+export interface AdminApplicationItem {
+  userId: string;
+  userEmail: string;
+  userDistrict: string;
+  application: Application;
 }
 
 export interface SkillMatchResult {
@@ -82,3 +98,36 @@ export interface SkillGapAnalysis {
   recommendedCourses: RecommendedCourse[];
   actionPlan: string[];
 }
+
+export type SkillTestViolationReason = 'tab_switch' | 'window_blur' | 'timeout';
+
+export interface SkillTestQuestion {
+  id: string;
+  prompt: string;
+  options: string[];
+}
+
+export interface SkillTestAttemptStart {
+  attemptId: string;
+  skill: string;
+  durationSeconds: number;
+  passScorePercent: number;
+  totalQuestions: number;
+  startedAt: number;
+  expiresAt: number;
+  questions: SkillTestQuestion[];
+}
+
+export interface SkillTestSubmitResult {
+  attemptId: string;
+  skill: string;
+  passed: boolean;
+  disqualified: boolean;
+  violationReason: SkillTestViolationReason | null;
+  correctCount: number;
+  totalQuestions: number;
+  scorePercent: number;
+  skillAdded: boolean;
+  user: UserProfile;
+}
+

@@ -1,36 +1,34 @@
 import React from 'react';
 import { useJobContext } from '../context/JobContext';
-import { Sparkles, Heart } from 'lucide-react';
+import { BrandLogo } from './BrandLogo';
 
 export const Footer: React.FC = () => {
   const { setActiveView } = useJobContext();
 
-  const handleNav = (view: 'home' | 'jobs' | 'dashboard' | 'about') => {
+  const handleNav = (view: 'home' | 'jobs' | 'dashboard' | 'about' | 'admin') => {
     setActiveView(view);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
-    <footer className="bg-[#0a192f] text-slate-300 border-t border-slate-800 text-xs">
+    <footer className="bg-[#0B2620] text-[#CBE3DC] border-t border-[#1A433A] text-xs">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {/* Brand & Mission */}
           <div className="md:col-span-2 space-y-3">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-teal-500 flex items-center justify-center text-slate-950 font-bold">
-                <Sparkles className="w-4 h-4 text-slate-950" />
-              </div>
+            <div className="flex items-center gap-2.5">
+              <BrandLogo size="sm" />
               <span className="text-lg font-bold text-white tracking-tight">
-                KaushalSetu <span className="text-teal-400">AI</span>
+                KaushalSetu <span className="text-amber-400">AI</span>
               </span>
             </div>
-            <p className="text-xs text-slate-400 font-medium">
+            <p className="text-xs text-[#A8CBC2] font-medium">
               Bridge Your Skills to Your Future.
             </p>
-            <p className="text-xs text-slate-400 max-w-md leading-relaxed">
+            <p className="text-xs text-[#95BCB2] max-w-md leading-relaxed">
               An intelligent, transparent skill-matching engine built to empower rural Indian youth, ITI holders, and college graduates with verified career pathways and free government skilling roadmaps.
             </p>
-            <div className="pt-2 text-[11px] text-teal-400 font-medium">
+            <div className="pt-2 text-[11px] text-amber-400 font-medium">
               B.Tech CSE Final Year Major Project
             </div>
           </div>
@@ -42,7 +40,7 @@ export const Footer: React.FC = () => {
               <li>
                 <button
                   onClick={() => handleNav('home')}
-                  className="text-slate-400 hover:text-teal-300 transition-colors"
+                  className="text-[#A8CBC2] hover:text-amber-300 transition-colors"
                 >
                   Home Page
                 </button>
@@ -50,7 +48,7 @@ export const Footer: React.FC = () => {
               <li>
                 <button
                   onClick={() => handleNav('jobs')}
-                  className="text-slate-400 hover:text-teal-300 transition-colors"
+                  className="text-[#A8CBC2] hover:text-amber-300 transition-colors"
                 >
                   Find Jobs & Internships
                 </button>
@@ -58,7 +56,7 @@ export const Footer: React.FC = () => {
               <li>
                 <button
                   onClick={() => handleNav('dashboard')}
-                  className="text-slate-400 hover:text-teal-300 transition-colors"
+                  className="text-[#A8CBC2] hover:text-amber-300 transition-colors"
                 >
                   Candidate Dashboard
                 </button>
@@ -66,9 +64,17 @@ export const Footer: React.FC = () => {
               <li>
                 <button
                   onClick={() => handleNav('about')}
-                  className="text-slate-400 hover:text-teal-300 transition-colors"
+                  className="text-[#A8CBC2] hover:text-amber-300 transition-colors"
                 >
                   Project Architecture
+                </button>
+              </li>
+              <li>
+                <button
+                  onClick={() => handleNav('admin')}
+                  className="text-amber-300 hover:text-amber-200 transition-colors font-semibold"
+                >
+                  Admin Controls
                 </button>
               </li>
             </ul>
@@ -77,13 +83,13 @@ export const Footer: React.FC = () => {
           {/* Government Skilling Links */}
           <div>
             <h4 className="text-xs font-bold text-white uppercase tracking-wider mb-3">Free Skilling Portals</h4>
-            <ul className="space-y-2 text-slate-400">
+            <ul className="space-y-2 text-[#A8CBC2]">
               <li>
                 <a
                   href="https://www.skillindiadigital.gov.in"
                   target="_blank"
                   rel="noreferrer"
-                  className="hover:text-teal-300 transition-colors"
+                  className="hover:text-amber-300 transition-colors"
                 >
                   Skill India Digital (NSDC)
                 </a>
@@ -93,7 +99,7 @@ export const Footer: React.FC = () => {
                   href="https://swayam.gov.in"
                   target="_blank"
                   rel="noreferrer"
-                  className="hover:text-teal-300 transition-colors"
+                  className="hover:text-amber-300 transition-colors"
                 >
                   SWAYAM Central Portal
                 </a>
@@ -103,7 +109,7 @@ export const Footer: React.FC = () => {
                   href="https://spoken-tutorial.org"
                   target="_blank"
                   rel="noreferrer"
-                  className="hover:text-teal-300 transition-colors"
+                  className="hover:text-amber-300 transition-colors"
                 >
                   Spoken Tutorial (IIT Bombay)
                 </a>
@@ -113,7 +119,7 @@ export const Footer: React.FC = () => {
                   href="https://www.pmkvyofficial.org"
                   target="_blank"
                   rel="noreferrer"
-                  className="hover:text-teal-300 transition-colors"
+                  className="hover:text-amber-300 transition-colors"
                 >
                   PMKVY 4.0 Skilling Scheme
                 </a>
@@ -123,7 +129,7 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Bottom bar */}
-        <div className="mt-10 pt-6 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-500">
+        <div className="mt-10 pt-6 border-t border-[#1A433A] flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-[#7FA69C]">
           <div>
             © {new Date().getFullYear()} KaushalSetu AI · B.Tech CSE Major Project Demonstration.
           </div>

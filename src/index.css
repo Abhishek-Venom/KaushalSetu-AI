@@ -1,1 +1,25 @@
 @import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@keyframes redLightBlink {
+  0%, 100% {
+    background-color: rgb(220 38 38);
+    border-color: rgb(252 165 165);
+    box-shadow: 0 0 14px rgba(239, 68, 68, 0.9);
+    opacity: 1;
+  }
+  50% {
+    background-color: rgb(127 29 29);
+    border-color: rgb(239 68 68);
+    box-shadow: 0 0 4px rgba(239, 68, 68, 0.25);
+    opacity: 0.72;
+  }
+}
+
+.animate-red-blink {
+  animation: redLightBlink 0.75s ease-in-out infinite;
+}

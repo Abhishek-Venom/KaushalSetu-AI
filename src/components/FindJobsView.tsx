@@ -91,7 +91,7 @@ export const FindJobsView: React.FC = () => {
     filters.onlyHighMatch;
 
   return (
-    <div className="bg-slate-50 min-h-screen py-8">
+    <div className="bg-[#F6F8F7] min-h-screen py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header Breadcrumb & Title */}
         <div className="mb-6">
@@ -114,13 +114,13 @@ export const FindJobsView: React.FC = () => {
           <aside className="lg:col-span-4 bg-white rounded-xl border border-slate-200 p-5 shadow-xs sticky top-20">
             <div className="flex items-center justify-between pb-4 border-b border-slate-200 mb-4">
               <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
-                <SlidersHorizontal className="w-4 h-4 text-teal-600" />
+                <SlidersHorizontal className="w-4 h-4 text-emerald-700" />
                 <span>Filters & Criteria</span>
               </div>
               {hasActiveFilters && (
                 <button
                   onClick={resetFilters}
-                  className="text-xs text-teal-700 hover:text-teal-900 font-medium flex items-center gap-1"
+                  className="text-xs text-emerald-800 hover:text-emerald-950 font-medium flex items-center gap-1"
                 >
                   <RotateCcw className="w-3 h-3" />
                   Reset all
@@ -141,7 +141,7 @@ export const FindJobsView: React.FC = () => {
                     value={filters.keyword}
                     onChange={(e) => updateFilters({ keyword: e.target.value })}
                     placeholder="e.g. React, Python, Excel, CSC"
-                    className="w-full pl-8 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:border-teal-600 focus:bg-white outline-none"
+                    className="w-full pl-8 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:border-emerald-700 focus:bg-white outline-none"
                   />
                 </div>
               </div>
@@ -158,7 +158,7 @@ export const FindJobsView: React.FC = () => {
                     value={filters.location}
                     onChange={(e) => updateFilters({ location: e.target.value })}
                     placeholder="e.g. Gaya, Jhansi, Remote"
-                    className="w-full pl-8 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:border-teal-600 focus:bg-white outline-none"
+                    className="w-full pl-8 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:border-emerald-700 focus:bg-white outline-none"
                   />
                 </div>
               </div>
@@ -171,7 +171,7 @@ export const FindJobsView: React.FC = () => {
                 <select
                   value={filters.category}
                   onChange={(e) => updateFilters({ category: e.target.value })}
-                  className="w-full px-2.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:border-teal-600 focus:bg-white outline-none text-slate-700"
+                  className="w-full px-2.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:border-emerald-700 focus:bg-white outline-none text-slate-700"
                 >
                   <option value="">All Sectors</option>
                   <option value="IT & Software Development">IT & Software Development</option>
@@ -203,7 +203,7 @@ export const FindJobsView: React.FC = () => {
                       onClick={() => updateFilters({ jobType: item.value })}
                       className={`py-1.5 px-2 rounded text-center text-xs transition-colors border ${
                         filters.jobType === item.value
-                          ? 'bg-teal-50 border-teal-500 text-teal-800 font-semibold'
+                          ? 'bg-emerald-50 border-emerald-600 text-emerald-900 font-semibold'
                           : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
                       }`}
                     >
@@ -231,7 +231,7 @@ export const FindJobsView: React.FC = () => {
                       onClick={() => updateFilters({ workMode: item.value })}
                       className={`flex-1 py-1 px-2 rounded text-xs transition-colors border ${
                         filters.workMode === item.value
-                          ? 'bg-teal-50 border-teal-500 text-teal-800 font-semibold'
+                          ? 'bg-emerald-50 border-emerald-600 text-emerald-900 font-semibold'
                           : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
                       }`}
                     >
@@ -249,11 +249,11 @@ export const FindJobsView: React.FC = () => {
                       type="checkbox"
                       checked={filters.onlyHighMatch}
                       onChange={(e) => updateFilters({ onlyHighMatch: e.target.checked })}
-                      className="mt-0.5 rounded text-teal-600 focus:ring-teal-500"
+                      className="mt-0.5 rounded accent-emerald-700"
                     />
                     <div>
                       <span className="text-xs font-semibold text-slate-800 flex items-center gap-1">
-                        <Sparkles className="w-3.5 h-3.5 text-teal-600" />
+                        <Sparkles className="w-3.5 h-3.5 text-amber-600" />
                         Only 60%+ AI Match
                       </span>
                       <span className="text-[11px] text-slate-500 block leading-tight">
@@ -290,7 +290,7 @@ export const FindJobsView: React.FC = () => {
                   onChange={(e) =>
                     updateFilters({ sortBy: e.target.value as 'relevance' | 'newest' | 'salary-high' })
                   }
-                  className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-800 text-xs font-medium focus:border-teal-600 outline-none"
+                  className="px-2.5 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-800 text-xs font-medium focus:border-emerald-700 outline-none"
                   aria-label="Sort jobs by"
                 >
                   <option value="relevance">Best AI Match</option>
@@ -365,11 +365,11 @@ export const FindJobsView: React.FC = () => {
                   </span>
                 )}
                 {filters.onlyHighMatch && (
-                  <span className="bg-teal-50 text-teal-800 px-2 py-0.5 rounded flex items-center gap-1 border border-teal-200">
+                  <span className="bg-emerald-50 text-emerald-900 px-2 py-0.5 rounded flex items-center gap-1 border border-emerald-200">
                     High Match Only
                     <button
                       onClick={() => updateFilters({ onlyHighMatch: false })}
-                      className="hover:text-teal-950 font-bold ml-1"
+                      className="hover:text-emerald-950 font-bold ml-1"
                       aria-label="Clear high match filter"
                     >
                       ×
@@ -397,7 +397,7 @@ export const FindJobsView: React.FC = () => {
                 </p>
                 <button
                   onClick={resetFilters}
-                  className="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white font-semibold text-xs rounded-lg transition-colors inline-flex items-center gap-1.5"
+                  className="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs rounded-lg transition-colors inline-flex items-center gap-1.5"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   Reset all filters

@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
 import { useJobContext } from '../context/JobContext';
-import { Search, MapPin, Briefcase, Sparkles, ArrowRight, ShieldCheck, Award, Users } from 'lucide-react';
+import heroYouthImg from '../assets/images/hero_rural_youth_1795893647396.jpg';
+import { Search, MapPin, Sparkles, ArrowRight, GraduationCap } from 'lucide-react';
 
 export const HeroSection: React.FC = () => {
   const { updateFilters, setActiveView } = useJobContext();
   const [keyword, setKeyword] = useState('');
   const [location, setLocation] = useState('');
   const [category, setCategory] = useState('');
+  const [heroImgError, setHeroImgError] = useState(false);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -26,26 +28,70 @@ export const HeroSection: React.FC = () => {
   };
 
   return (
-    <section className="relative bg-gradient-to-b from-[#0a192f] via-[#0f2744] to-[#132d4b] text-white pt-12 pb-16 px-4 sm:px-6 lg:px-8 border-b border-slate-800">
+    <section className="relative bg-gradient-to-b from-[#0B2620] via-[#10352D] to-[#144238] text-white pt-10 pb-14 px-4 sm:px-6 lg:px-8 border-b border-[#1D4E43]">
       <div className="max-w-6xl mx-auto">
-        {/* Editorial Subtitle & Headline */}
-        <div className="text-center max-w-3xl mx-auto space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/10 border border-teal-500/30 text-teal-300 text-xs font-semibold tracking-wide">
-            <Sparkles className="w-3.5 h-3.5 text-teal-400" />
-            <span>AI-Driven Career Pathways for Rural Youth</span>
+        {/* 2-Column Editorial Hero Split */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
+          {/* Left Copy Column */}
+          <div className="lg:col-span-7 flex flex-col justify-center space-y-4 text-left">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/35 text-amber-300 text-xs font-semibold tracking-wide self-start">
+              <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+              <span>AI-Driven Career Pathways for Rural Youth</span>
+            </div>
+
+            <h1 className="text-3xl sm:text-4xl lg:text-[44px] font-extrabold tracking-tight text-white leading-[1.12] text-balance max-w-2xl">
+              Bridge Your Skills to <span className="text-amber-400">Your Future</span>
+            </h1>
+
+            <p className="text-sm sm:text-base text-[#CBE3DC] leading-relaxed font-normal max-w-xl">
+              An intelligent skill-matching engine designed for B.Tech, Diploma, BCA, and vocational graduates from rural & Tier-2/Tier-3 districts. Discover verified fresher jobs, measure your skill gaps, and access free certified learning modules.
+            </p>
+
+            <div className="pt-1 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[#A8CBC2]">
+              <span>Skill-first matching</span>
+              <span aria-hidden="true" className="hidden sm:inline">·</span>
+              <span>Free Govt. certification roadmaps</span>
+              <span aria-hidden="true" className="hidden sm:inline">·</span>
+              <span>Pan-India fresher &amp; remote roles</span>
+            </div>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-white leading-tight">
-            Bridge Your Skills to <span className="text-teal-400">Your Future</span>
-          </h1>
+          {/* Right Editorial Media Showcase */}
+          <div className="lg:col-span-5">
+            <div className="relative h-64 sm:h-72 lg:h-full lg:min-h-[270px] rounded-2xl overflow-hidden border border-[#23594D] shadow-2xl bg-[#0F322A]">
+              {!heroImgError ? (
+                <img
+                  src={heroYouthImg}
+                  alt="Rural and Tier-2 Indian engineering students collaborating on laptop and hardware prototype"
+                  referrerPolicy="no-referrer"
+                  onError={() => setHeroImgError(true)}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div className="w-full h-full bg-gradient-to-br from-[#123B32] via-[#0F322A] to-[#0B2620] flex flex-col items-center justify-center p-6 text-center">
+                  <GraduationCap className="w-12 h-12 text-amber-400 mb-3" />
+                  <span className="text-sm font-bold text-white">Rural &amp; Tier-2 Engineering Talent</span>
+                  <span className="text-xs text-[#A8CBC2] mt-1">Connecting campus skills to verified careers</span>
+                </div>
+              )}
 
-          <p className="text-sm sm:text-base text-slate-300 leading-relaxed font-normal">
-            An intelligent skill-matching engine designed for B.Tech, Diploma, BCA, and vocational graduates from rural & Tier-2/Tier-3 districts. Discover verified fresher jobs, measure your skill gaps, and access free certified learning modules.
-          </p>
+              {/* Measured Scrim & Caption */}
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0B2620]/90 via-[#0B2620]/20 to-transparent pointer-events-none" />
+              <div className="absolute bottom-3.5 left-4 right-4 flex items-center justify-between gap-2 text-xs">
+                <div>
+                  <div className="font-semibold text-white">Campus-to-Career Skill Bridge</div>
+                  <div className="text-[11px] text-[#CBE3DC]">Verified fresher jobs across 10+ states</div>
+                </div>
+                <span className="font-mono tabular-nums text-xs font-bold text-amber-300 whitespace-nowrap">
+                  0–1 Yrs Exp
+                </span>
+              </div>
+            </div>
+          </div>
         </div>
 
         {/* Integrated Search Bar (Naukri-inspired clean layout) */}
-        <div className="mt-8 bg-white rounded-2xl p-3 sm:p-4 shadow-2xl text-slate-800 border border-slate-200/80 max-w-5xl mx-auto">
+        <div className="mt-8 bg-white rounded-2xl p-3 sm:p-4 shadow-2xl text-slate-800 border border-[#D4E0DC]">
           <form onSubmit={handleSearchSubmit} className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
             {/* Input 1: Skills & Titles */}
             <div className="md:col-span-5 relative flex items-center">
@@ -55,7 +101,7 @@ export const HeroSection: React.FC = () => {
                 value={keyword}
                 onChange={(e) => setKeyword(e.target.value)}
                 placeholder="Skills, designations, companies (e.g. React, Python, Excel)"
-                className="w-full pl-10 pr-3 py-3 text-sm text-slate-900 bg-slate-50 hover:bg-slate-100/80 focus:bg-white rounded-xl border border-slate-200 focus:border-teal-600 focus:ring-1 focus:ring-teal-600 outline-none transition-colors"
+                className="w-full pl-10 pr-3 py-3 text-sm text-slate-900 bg-slate-50 hover:bg-slate-100/80 focus:bg-white rounded-xl border border-slate-200 focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700 outline-none transition-colors"
                 aria-label="Search by skills or job title"
               />
             </div>
@@ -68,7 +114,7 @@ export const HeroSection: React.FC = () => {
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
                 placeholder="District, City (e.g. Patna, Jhansi, Remote)"
-                className="w-full pl-10 pr-3 py-3 text-sm text-slate-900 bg-slate-50 hover:bg-slate-100/80 focus:bg-white rounded-xl border border-slate-200 focus:border-teal-600 focus:ring-1 focus:ring-teal-600 outline-none transition-colors"
+                className="w-full pl-10 pr-3 py-3 text-sm text-slate-900 bg-slate-50 hover:bg-slate-100/80 focus:bg-white rounded-xl border border-slate-200 focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700 outline-none transition-colors"
                 aria-label="Search by location or district"
               />
             </div>
@@ -78,7 +124,7 @@ export const HeroSection: React.FC = () => {
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full px-3 py-3 text-sm text-slate-700 bg-slate-50 hover:bg-slate-100/80 focus:bg-white rounded-xl border border-slate-200 focus:border-teal-600 focus:ring-1 focus:ring-teal-600 outline-none transition-colors"
+                className="w-full px-3 py-3 text-sm text-slate-700 bg-slate-50 hover:bg-slate-100/80 focus:bg-white rounded-xl border border-slate-200 focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700 outline-none transition-colors"
                 aria-label="Filter by Job Sector"
               >
                 <option value="">All Sectors</option>
@@ -95,7 +141,7 @@ export const HeroSection: React.FC = () => {
             <div className="md:col-span-2">
               <button
                 type="submit"
-                className="w-full py-3 px-4 bg-teal-600 hover:bg-teal-500 active:bg-teal-700 text-white font-semibold text-sm rounded-xl transition-all shadow-md hover:shadow-teal-600/30 flex items-center justify-center gap-2"
+                className="w-full py-3 px-4 bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-900 text-white font-semibold text-sm rounded-xl transition-all shadow-md flex items-center justify-center gap-2 whitespace-nowrap"
               >
                 <span>Find Jobs</span>
                 <ArrowRight className="w-4 h-4" />
@@ -111,7 +157,7 @@ export const HeroSection: React.FC = () => {
                 key={tag}
                 type="button"
                 onClick={() => handleQuickTagClick(tag)}
-                className="text-slate-600 hover:text-teal-700 hover:underline px-1.5 py-0.5 rounded transition-colors"
+                className="text-slate-600 hover:text-emerald-800 hover:underline px-1.5 py-0.5 rounded transition-colors"
               >
                 {tag}
               </button>
@@ -119,30 +165,30 @@ export const HeroSection: React.FC = () => {
           </div>
         </div>
 
-        {/* 4-Item Proof & Trust Grid */}
-        <div className="mt-12 grid grid-cols-2 md:grid-cols-4 gap-4 max-w-5xl mx-auto">
-          <div className="bg-slate-800/60 border border-slate-700/60 rounded-xl p-4 text-center">
-            <div className="text-2xl sm:text-3xl font-extrabold text-teal-400 font-mono tabular-nums">18+</div>
-            <div className="text-xs text-slate-300 mt-1 font-medium">Verified Fresher Jobs</div>
-            <div className="text-[11px] text-slate-400">Rural & Tier-2 hubs</div>
+        {/* 4-Item Proof & Trust Grid (full-width below split hero) */}
+        <div className="mt-10 grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="bg-[#0F322A]/85 border border-[#23594D] rounded-xl p-4 text-center">
+            <div className="text-2xl sm:text-3xl font-extrabold text-amber-400 font-mono tabular-nums">18+</div>
+            <div className="text-xs text-white mt-1 font-medium">Verified Fresher Jobs</div>
+            <div className="text-[11px] text-[#A2C8BE]">Rural &amp; Tier-2 hubs</div>
           </div>
 
-          <div className="bg-slate-800/60 border border-slate-700/60 rounded-xl p-4 text-center">
-            <div className="text-2xl sm:text-3xl font-extrabold text-teal-400 font-mono tabular-nums">100%</div>
-            <div className="text-xs text-slate-300 mt-1 font-medium">Transparent Matching</div>
-            <div className="text-[11px] text-slate-400">Real skill-gap breakdown</div>
+          <div className="bg-[#0F322A]/85 border border-[#23594D] rounded-xl p-4 text-center">
+            <div className="text-2xl sm:text-3xl font-extrabold text-amber-400 font-mono tabular-nums">100%</div>
+            <div className="text-xs text-white mt-1 font-medium">Transparent Matching</div>
+            <div className="text-[11px] text-[#A2C8BE]">Real skill-gap breakdown</div>
           </div>
 
-          <div className="bg-slate-800/60 border border-slate-700/60 rounded-xl p-4 text-center">
-            <div className="text-2xl sm:text-3xl font-extrabold text-teal-400 font-mono tabular-nums">Free</div>
-            <div className="text-xs text-slate-300 mt-1 font-medium">Govt. Skilling Links</div>
-            <div className="text-[11px] text-slate-400">PMKVY, SWAYAM & NPTEL</div>
+          <div className="bg-[#0F322A]/85 border border-[#23594D] rounded-xl p-4 text-center">
+            <div className="text-2xl sm:text-3xl font-extrabold text-amber-400 font-mono tabular-nums">Free</div>
+            <div className="text-xs text-white mt-1 font-medium">Govt. Skilling Links</div>
+            <div className="text-[11px] text-[#A2C8BE]">PMKVY, SWAYAM &amp; NPTEL</div>
           </div>
 
-          <div className="bg-slate-800/60 border border-slate-700/60 rounded-xl p-4 text-center">
-            <div className="text-2xl sm:text-3xl font-extrabold text-teal-400 font-mono tabular-nums">3</div>
-            <div className="text-xs text-slate-300 mt-1 font-medium">Ready Demo Personas</div>
-            <div className="text-[11px] text-slate-400">Instant test candidate profiles</div>
+          <div className="bg-[#0F322A]/85 border border-[#23594D] rounded-xl p-4 text-center">
+            <div className="text-2xl sm:text-3xl font-extrabold text-amber-400 font-mono tabular-nums">36</div>
+            <div className="text-xs text-white mt-1 font-medium">States &amp; UTs Covered</div>
+            <div className="text-[11px] text-[#A2C8BE]">Pan-India district mapping</div>
           </div>
         </div>
       </div>

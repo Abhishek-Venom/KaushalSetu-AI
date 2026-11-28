@@ -1,36 +1,66 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useJobContext } from '../context/JobContext';
-import { Sparkles, GraduationCap, Code2, Database, ShieldCheck, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { BrandLogo } from './BrandLogo';
+import heroYouthImg from '../assets/images/hero_rural_youth_1795893647396.jpg';
+import { GraduationCap, Code2, Database, ShieldCheck, ArrowRight } from 'lucide-react';
 
 export const AboutProjectView: React.FC = () => {
   const { setActiveView } = useJobContext();
+  const [imgError, setImgError] = useState(false);
 
   return (
-    <div className="bg-slate-50 min-h-screen py-10">
+    <div className="bg-[#F6F8F7] min-h-screen py-10">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         {/* Header Hero */}
-        <div className="bg-[#0a192f] text-white rounded-2xl p-8 border border-slate-800 shadow-md">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/10 border border-teal-500/30 text-teal-400 text-xs font-semibold mb-3">
-            <GraduationCap className="w-3.5 h-3.5" />
-            <span>B.Tech CSE Major Project (Final Year)</span>
+        <div className="bg-[#0B2620] text-white rounded-2xl p-6 sm:p-8 border border-[#1A433A] shadow-md">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            <div className="lg:col-span-7 flex flex-col justify-center">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/35 text-amber-300 text-xs font-semibold mb-3 self-start">
+                <GraduationCap className="w-3.5 h-3.5" />
+                <span>B.Tech CSE Major Project (Final Year)</span>
+              </div>
+
+              <div className="flex items-center gap-3.5">
+                <BrandLogo size="lg" />
+                <div>
+                  <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
+                    KaushalSetu <span className="text-amber-400">AI</span>
+                  </h1>
+                  <p className="text-amber-300 font-medium text-xs sm:text-sm mt-0.5">
+                    Bridge Your Skills to Your Future
+                  </p>
+                </div>
+              </div>
+
+              <p className="text-xs sm:text-sm text-[#CBE3DC] mt-4 leading-relaxed">
+                In India, millions of aspiring engineering, diploma, and degree students in Tier-2, Tier-3, and rural districts face a critical employability bottleneck. While job opportunities exist in IT, digital governance, fintech, and renewable energy, standard recruitment portals filter candidates based on college tier rather than granular skill proficiency. KaushalSetu AI resolves this through transparent skill mapping, instant skill-gap diagnostics, and free bridge learning modules.
+              </p>
+            </div>
+
+            <div className="lg:col-span-5">
+              <div className="h-56 lg:h-full rounded-xl overflow-hidden border border-[#23594D] bg-[#11352D]">
+                {!imgError ? (
+                  <img
+                    src={heroYouthImg}
+                    alt="Rural Indian engineering students collaborating on technology project"
+                    referrerPolicy="no-referrer"
+                    onError={() => setImgError(true)}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center text-[#A8CBC2] text-xs p-4 text-center">
+                    Empowering Rural &amp; Tier-2 Engineering Graduates
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
-
-          <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
-            KaushalSetu AI
-          </h1>
-          <p className="text-teal-300 font-medium text-sm sm:text-base mt-1">
-            Bridge Your Skills to Your Future — AI-Based Skill-to-Job Recommendation Platform for Rural Youth
-          </p>
-
-          <p className="text-xs sm:text-sm text-slate-300 mt-4 leading-relaxed max-w-3xl">
-            In India, millions of aspiring engineering, diploma, and degree students in Tier-2, Tier-3, and rural districts face a critical employability bottleneck. While job opportunities exist in IT, digital governance, fintech, and renewable energy, standard recruitment portals filter candidates based on college tier rather than granular skill proficiency. KaushalSetu AI resolves this through transparent skill mapping, instant skill-gap diagnostics, and free bridge learning modules.
-          </p>
         </div>
 
         {/* Core Pillars Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
-            <div className="w-10 h-10 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center mb-3">
+            <div className="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center mb-3">
               <Code2 className="w-5 h-5" />
             </div>
             <h3 className="text-sm font-bold text-slate-900 mb-1.5">Algorithmic Skill Matching</h3>
@@ -40,7 +70,7 @@ export const AboutProjectView: React.FC = () => {
           </div>
 
           <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
-            <div className="w-10 h-10 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center mb-3">
+            <div className="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center mb-3">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <h3 className="text-sm font-bold text-slate-900 mb-1.5">Transparent Skill Gap Diagnostic</h3>
@@ -50,7 +80,7 @@ export const AboutProjectView: React.FC = () => {
           </div>
 
           <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
-            <div className="w-10 h-10 rounded-lg bg-teal-50 text-teal-700 flex items-center justify-center mb-3">
+            <div className="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center mb-3">
               <Database className="w-5 h-5" />
             </div>
             <h3 className="text-sm font-bold text-slate-900 mb-1.5">Rural-Friendly Verified Jobs</h3>
@@ -68,7 +98,7 @@ export const AboutProjectView: React.FC = () => {
               1. <strong>Frontend Presentation Layer:</strong> Built with React 19, TypeScript, and modern Tailwind CSS. Follows clean accessibility principles and responsive design suitable for entry-level mobile devices.
             </p>
             <p>
-              2. <strong>Client-Authoritative State & Storage:</strong> Utilizes a decoupled React Context store with localStorage persistence, allowing seamless demo testing across multiple candidate personas (Ramesh Kumar, Pooja Verma, Amit Patel).
+              2. <strong>Backend Persistence &amp; Authentication:</strong> Powered by an Express API server (<code>server.ts</code> &amp; <code>server/store.ts</code>) with scrypt password hashing, CAPTCHA verification, 30-minute session expiry, and persistent database storage for candidate Sign Up (including all Indian States &amp; Districts), Sign In, resumes, saved jobs, and applications.
             </p>
             <p>
               3. <strong>Skill Matcher & Recommendation Engine:</strong> Encapsulated in <code>src/utils/skillMatcher.ts</code> with 100% unit test coverage via Node.js native test runner (<code>node:test</code>). Supports skill normalization, alias equivalencies, and weighted scoring.
@@ -80,16 +110,16 @@ export const AboutProjectView: React.FC = () => {
         </div>
 
         {/* Call to action */}
-        <div className="bg-teal-50 border border-teal-200 rounded-xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div>
-            <h3 className="text-sm font-bold text-teal-950">Ready to test the platform in action?</h3>
-            <p className="text-xs text-teal-800 mt-0.5">
-              Explore 18+ fresher jobs, test skill filters, and submit a demo application.
+            <h3 className="text-sm font-bold text-emerald-950">Ready to test the platform in action?</h3>
+            <p className="text-xs text-emerald-800 mt-0.5">
+              Explore 18+ fresher jobs, test skill filters, and apply with your saved candidate profile.
             </p>
           </div>
           <button
             onClick={() => setActiveView('jobs')}
-            className="px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs rounded-xl shadow transition-colors flex items-center gap-1.5 whitespace-nowrap"
+            className="px-5 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs rounded-xl shadow transition-colors flex items-center gap-1.5 whitespace-nowrap"
           >
             <span>Explore Jobs Now</span>
             <ArrowRight className="w-4 h-4" />
