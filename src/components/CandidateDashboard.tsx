@@ -3,6 +3,13 @@ import { useJobContext } from '../context/JobContext';
 import { calculateSkillGap, rankJobsByMatch, ROLE_SKILL_REQUIREMENTS } from '../utils/skillMatcher';
 import { validateResumeFile, formatFileSize } from '../utils/validation';
 import { SKILL_TEST_CATALOG, buildSkillTestTabUrl } from '../data/skillTestCatalog';
+import {
+  calculateProfileStrength,
+  getNextHighImpactSkill,
+  APPLICATION_PIPELINE_STEPS,
+  getApplicationStageIndex,
+} from '../utils/careerInsights';
+import { generateAiBridgeRoadmap, type BridgeRoadmapResponse } from '../utils/aiClient';
 import { JobCard } from './JobCard';
 import {
   User,
@@ -22,16 +29,21 @@ import {
   Clock,
   ExternalLink,
   ShieldCheck,
+  TrendingUp,
+  Award,
 } from 'lucide-react';
 import { formatSessionCountdown, getSessionTimerUrgency } from '../utils/sessionTimer';
 
 export const CandidateDashboard: React.FC = () => {
   const {
     currentUser,
+    sessionToken,
     remainingSeconds,
     jobs,
     savedJobIds,
     applications,
+    dashboardTab: activeTab,
+    setDashboardTab: setActiveTab,
     withdrawApplication,
     removeSkillFromProfile,
     updateTargetRole,
@@ -41,16 +53,18 @@ export const CandidateDashboard: React.FC = () => {
     showNotification,
   } = useJobContext();
 
-  const [activeTab, setActiveTab] = useState<'recommended' | 'saved' | 'applications'>('recommended');
   const [selectedTestSkill, setSelectedTestSkill] = useState<string>(SKILL_TEST_CATALOG[0].name);
+  const [aiRoadmap, setAiRoadmap] = useState<BridgeRoadmapResponse | null>(null);
+  const [aiRoadmapLoading, setAiRoadmapLoading] = useState(false);
+  const [aiRoadmapError, setAiRoadmapError] = useState('');
   const dashboardResumeInputRef = useRef<HTMLInputElement | null>(null);
   const timerUrgency = getSessionTimerUrgency(remainingSeconds);
 
   if (!currentUser) {
     return (
-      <div className="min-h-[70vh] flex items-center justify-center p-6 bg-[#F6F8F7]">
-        <div className="bg-white p-8 rounded-2xl border border-slate-200 text-center max-w-md shadow-sm">
-          <div className="w-12 h-12 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center mx-auto mb-4">
+      <div className="min-h-[70vh] flex items-center justify-center p-6">
+        <div className="bg-white p-8 rounded-2xl border border-indigo-200 text-center max-w-md shadow-sm">
+          <div className="w-12 h-12 rounded-full bg-indigo-50 text-indigo-700 flex items-center justify-center mx-auto mb-4">
             <User className="w-6 h-6" />
           </div>
           <h2 className="text-xl font-bold text-slate-900 mb-2">Sign in to Candidate Dashboard</h2>
@@ -59,7 +73,7 @@ export const CandidateDashboard: React.FC = () => {
           </p>
           <button
             onClick={() => openAuthPage('login')}
-            className="w-full py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs rounded-xl transition-colors shadow"
+            className="btn-sheen w-full py-2.5 bg-indigo-700 hover:bg-indigo-800 text-white font-semibold text-xs rounded-xl transition-colors shadow"
           >
             Sign In or Create Account
           </button>
@@ -71,9 +85,11 @@ export const CandidateDashboard: React.FC = () => {
   // Calculate skill gap analysis for user's target role
   const skillGap = calculateSkillGap(currentUser.skills, currentUser.targetRole);
 
-  // Ranked jobs
+  // Ranked jobs & career insights
   const rankedJobs = rankJobsByMatch(jobs, currentUser.skills);
   const savedJobs = jobs.filter((j) => savedJobIds.includes(j.id));
+  const profileStrength = calculateProfileStrength(currentUser, applications.length);
+  const nextHighImpactSkill = getNextHighImpactSkill(currentUser.skills, jobs);
 
   const availableTestSkills = SKILL_TEST_CATALOG.map((item) => item.name).filter(
     (s) => !currentUser.skills.some((u) => u.trim().toLowerCase() === s.toLowerCase())
@@ -83,23 +99,31 @@ export const CandidateDashboard: React.FC = () => {
     : availableTestSkills[0] || '';
 
   return (
-    <div className="bg-[#F6F8F7] min-h-screen py-8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-        {/* Breadcrumb */}
-        <div className="flex items-center gap-2 text-xs text-slate-500">
-          <button onClick={() => setActiveView('home')} className="hover:underline">
-            KaushalSetu AI
-          </button>
-          <span>/</span>
-          <span className="text-slate-800 font-medium">Candidate Dashboard</span>
+    <div className="min-h-screen pb-10">
+      {/* Midnight Indigo Dashboard Header Banner */}
+      <section className="relative bg-gradient-to-br from-[#191847] via-[#252366] to-[#312E81] text-white py-6 px-4 sm:px-6 lg:px-8 border-b border-[#3D3B94] overflow-hidden mb-6">
+        <div className="hero-mesh-grid hero-spotlight absolute inset-0 pointer-events-none" aria-hidden="true" />
+        <div className="max-w-7xl mx-auto relative z-10 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs text-indigo-200">
+            <button onClick={() => setActiveView('home')} className="hover:underline">
+              KaushalSetu AI
+            </button>
+            <span aria-hidden="true">/</span>
+            <span className="text-white font-semibold">Candidate Dashboard</span>
+          </div>
+          <span className="text-xs text-indigo-200 font-medium">
+            {currentUser.district}, {currentUser.state} · {currentUser.targetRole}
+          </span>
         </div>
+      </section>
 
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         {/* Top Profile Card */}
         <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             {/* User Meta */}
             <div className="flex items-start gap-4">
-              <div className="w-16 h-16 rounded-2xl bg-[#0B2620] text-amber-400 font-extrabold text-2xl flex items-center justify-center shrink-0 shadow-sm border border-[#1E5045]">
+              <div className="w-16 h-16 rounded-2xl bg-[#191847] text-indigo-200 font-extrabold text-2xl flex items-center justify-center shrink-0 shadow-sm border border-[#3D3B94]">
                 {currentUser.name.charAt(0)}
               </div>
 
@@ -246,7 +270,7 @@ export const CandidateDashboard: React.FC = () => {
                     ))}
                   </select>
                   <a
-                    href={buildSkillTestTabUrl(effectiveSelectedTestSkill)}
+                    href={buildSkillTestTabUrl(effectiveSelectedTestSkill, sessionToken)}
                     target="_blank"
                     rel="noopener noreferrer"
                     data-testid="launch-selected-skill-test"
@@ -298,7 +322,7 @@ export const CandidateDashboard: React.FC = () => {
                 {availableTestSkills.slice(0, 6).map((skillOption) => (
                   <a
                     key={skillOption}
-                    href={buildSkillTestTabUrl(skillOption)}
+                    href={buildSkillTestTabUrl(skillOption, sessionToken)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-emerald-800 hover:text-emerald-950 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-md border border-emerald-200 transition-colors inline-flex items-center gap-1 font-medium"
@@ -309,6 +333,150 @@ export const CandidateDashboard: React.FC = () => {
                 ))}
               </div>
             )}
+          </div>
+        </div>
+
+        {/* Profile Strength & High-Impact Next Skill Row */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          {/* Profile Strength Meter (Naukri / LinkedIn inspired) */}
+          <div
+            data-testid="profile-strength-card"
+            className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between"
+          >
+            <div>
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div className="flex items-center gap-2">
+                  <Award className="w-4 h-4 text-emerald-700" />
+                  <h2 className="text-sm font-bold text-slate-900">Candidate Profile Strength</h2>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                    {profileStrength.tierLabel}
+                  </span>
+                  <span
+                    data-testid="profile-strength-score"
+                    className="text-base font-extrabold text-slate-900 font-mono tabular-nums"
+                  >
+                    {profileStrength.score}%
+                  </span>
+                </div>
+              </div>
+
+              <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mb-4">
+                <div
+                  className="h-full bg-gradient-to-r from-emerald-600 to-amber-500 rounded-full transition-all duration-500"
+                  style={{ width: `${profileStrength.score}%` }}
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {profileStrength.milestones.map((item) => (
+                  <div
+                    key={item.id}
+                    className={`p-2.5 rounded-xl border text-xs flex items-center justify-between gap-2 ${
+                      item.completed
+                        ? 'bg-emerald-50/60 border-emerald-200 text-emerald-950'
+                        : 'bg-slate-50 border-slate-200 text-slate-700'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <CheckCircle2
+                        className={`w-3.5 h-3.5 shrink-0 ${
+                          item.completed ? 'text-emerald-700' : 'text-slate-300'
+                        }`}
+                      />
+                      <span className="truncate font-medium">{item.label}</span>
+                    </div>
+                    <span className="text-[10px] font-mono font-bold text-slate-500 shrink-0">
+                      +{item.points}%
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {!currentUser.resumeUploaded && (
+              <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                <span className="text-slate-500">Boost recruiter response rate by uploading your CV.</span>
+                <button
+                  type="button"
+                  onClick={() => dashboardResumeInputRef.current?.click()}
+                  className="text-emerald-800 hover:underline font-bold"
+                >
+                  Upload Resume (+20%) →
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* Next High-Impact Skill Recommendation */}
+          <div
+            data-testid="high-impact-skill-card"
+            className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between"
+          >
+            <div>
+              <div className="flex items-center gap-2 mb-2">
+                <TrendingUp className="w-4 h-4 text-amber-600" />
+                <span className="text-[11px] font-bold text-amber-700 uppercase tracking-wider">
+                  High-Impact Skill Unlock
+                </span>
+              </div>
+
+              {nextHighImpactSkill ? (
+                <>
+                  <h3 className="text-base font-extrabold text-slate-900">
+                    Pass <span className="text-emerald-800">{nextHighImpactSkill.skill}</span> Test
+                  </h3>
+                  <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                    Adding <span className="font-semibold text-slate-900">{nextHighImpactSkill.skill}</span> immediately increases your match score across{' '}
+                    <span className="font-mono font-bold text-emerald-800">
+                      {nextHighImpactSkill.unlocksJobsCount}
+                    </span>{' '}
+                    active openings on KaushalSetu AI.
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-1.5 text-[11px]">
+                    <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">
+                      10 Questions · 10 Mins
+                    </span>
+                    <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">
+                      60% Passing Score
+                    </span>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <h3 className="text-base font-extrabold text-slate-900">
+                    All Catalog Skills Verified!
+                  </h3>
+                  <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                    You have verified every skill needed across our current openings. Start applying directly with your verified profile!
+                  </p>
+                </>
+              )}
+            </div>
+
+            <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+              {nextHighImpactSkill ? (
+                <a
+                  href={buildSkillTestTabUrl(nextHighImpactSkill.skill, sessionToken)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-testid="high-impact-skill-link"
+                  className="w-full py-2.5 px-4 bg-[#0B2620] hover:bg-[#10352D] text-amber-300 text-xs font-bold rounded-xl inline-flex items-center justify-center gap-2 transition-colors"
+                >
+                  <span>Start {nextHighImpactSkill.skill} Test in New Tab</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setActiveView('jobs')}
+                  className="w-full py-2.5 px-4 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-xl transition-colors"
+                >
+                  Browse All Openings →
+                </button>
+              )}
+            </div>
           </div>
         </div>
 
@@ -386,7 +554,7 @@ export const CandidateDashboard: React.FC = () => {
                   {skillGap.missingSkills.map((s) => (
                     <a
                       key={s}
-                      href={buildSkillTestTabUrl(s)}
+                      href={buildSkillTestTabUrl(s, sessionToken)}
                       target="_blank"
                       rel="noopener noreferrer"
                       title={`Open proctored ${s} test in a new tab`}
@@ -442,6 +610,78 @@ export const CandidateDashboard: React.FC = () => {
               </div>
             </div>
           )}
+
+          {/* Live AI 2-Week Bridge Project & Action Roadmap */}
+          <div className="mt-5 pt-4 border-t border-[#1E5045] space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div className="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Gemini AI 2-Week Bridge Project Generator</span>
+                </div>
+                <p className="text-[11px] text-[#CBE3DC] mt-0.5">
+                  Generate a custom hands-on mini-project plan to close your missing skills for {skillGap.targetRole}.
+                </p>
+              </div>
+              <button
+                type="button"
+                data-testid="ai-dashboard-roadmap-btn"
+                disabled={aiRoadmapLoading}
+                onClick={async () => {
+                  setAiRoadmapLoading(true);
+                  setAiRoadmapError('');
+                  const res = await generateAiBridgeRoadmap({
+                    targetRole: skillGap.targetRole,
+                    acquiredSkills: skillGap.acquiredSkills,
+                    missingSkills: skillGap.missingSkills,
+                    state: currentUser.state,
+                    district: currentUser.district,
+                  });
+                  setAiRoadmapLoading(false);
+                  if (!res.ok || !res.data) {
+                    setAiRoadmapError(res.error || 'Unable to generate AI roadmap.');
+                    return;
+                  }
+                  setAiRoadmap(res.data);
+                }}
+                className="btn-sheen cursor-ai px-4 py-2 bg-amber-400 hover:bg-amber-300 text-[#0B2620] text-xs font-bold rounded-xl inline-flex items-center gap-1.5 shadow disabled:opacity-60 whitespace-nowrap"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>{aiRoadmapLoading ? 'Generating Roadmap...' : 'Generate AI Project Plan'}</span>
+              </button>
+            </div>
+
+            {aiRoadmapError && (
+              <div className="p-3 rounded-xl bg-rose-950/60 border border-rose-400/40 text-rose-200 text-xs" role="alert">
+                {aiRoadmapError}
+              </div>
+            )}
+
+            {aiRoadmap && (
+              <div
+                data-testid="ai-dashboard-roadmap-result"
+                className="bg-[#0B2620]/90 border border-amber-400/40 rounded-xl p-4 space-y-3 text-xs"
+              >
+                <div className="font-extrabold text-amber-300 text-sm">{aiRoadmap.projectTitle}</div>
+                <p className="text-[#D5E9E3] leading-relaxed">{aiRoadmap.projectBrief}</p>
+                {aiRoadmap.weeklyPlan.length > 0 && (
+                  <ol className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {aiRoadmap.weeklyPlan.map((step, idx) => (
+                      <li key={idx} className="bg-[#11352D] border border-[#1E5045] rounded-lg p-2.5 text-[#CBE3DC]">
+                        <span className="font-mono font-bold text-amber-300 mr-1.5">Step {idx + 1}:</span>
+                        {step}
+                      </li>
+                    ))}
+                  </ol>
+                )}
+                {aiRoadmap.interviewTip && (
+                  <div className="text-[11px] text-emerald-300 pt-1">
+                    <strong>Interview Tip:</strong> {aiRoadmap.interviewTip}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Tabbed Navigation: Recommended vs Saved vs Applications */}
@@ -494,7 +734,7 @@ export const CandidateDashboard: React.FC = () => {
                     onClick={() => setActiveView('jobs')}
                     className="text-emerald-800 hover:underline font-semibold"
                   >
-                    View All 18 Openings →
+                    View All {jobs.length} Openings →
                   </button>
                 </div>
 
@@ -538,54 +778,100 @@ export const CandidateDashboard: React.FC = () => {
               <div className="space-y-4">
                 {applications.length > 0 ? (
                   <div className="divide-y divide-slate-100">
-                    {applications.map((app) => (
-                      <div
-                        key={app.id}
-                        className="py-4 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                      >
-                        <div>
-                          <div className="flex items-center gap-2.5">
-                            <h4 className="text-sm font-bold text-slate-900">{app.jobTitle}</h4>
-                            <span
-                              className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${
-                                app.status === 'Interview Shortlisted'
-                                  ? 'bg-amber-50 text-amber-900 border-amber-200'
-                                  : app.status === 'Under Review'
-                                  ? 'bg-sky-50 text-sky-900 border-sky-200'
-                                  : 'bg-emerald-50 text-emerald-900 border-emerald-200'
-                              }`}
-                            >
-                              {app.status}
-                            </span>
+                    {applications.map((app) => {
+                      const stageIdx = getApplicationStageIndex(app.status);
+                      return (
+                        <div
+                          key={app.id}
+                          data-testid={`application-row-${app.id}`}
+                          className="py-5 first:pt-0 last:pb-0 space-y-3"
+                        >
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                              <div className="flex flex-wrap items-center gap-2.5">
+                                <h4 className="text-sm font-bold text-slate-900">{app.jobTitle}</h4>
+                                <span
+                                  className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${
+                                    app.status === 'Interview Shortlisted'
+                                      ? 'bg-amber-50 text-amber-900 border-amber-200'
+                                      : app.status === 'Under Review'
+                                      ? 'bg-sky-50 text-sky-900 border-sky-200'
+                                      : 'bg-emerald-50 text-emerald-900 border-emerald-200'
+                                  }`}
+                                >
+                                  {app.status}
+                                </span>
+                                <span className="text-[10px] font-mono text-slate-400">
+                                  Ref: {app.id.toUpperCase()}
+                                </span>
+                              </div>
+
+                              <div className="text-xs text-slate-600 mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+                                <span className="font-semibold text-slate-800">{app.company}</span>
+                                <span>·</span>
+                                <span>Applied: {app.appliedDate}</span>
+                                <span>·</span>
+                                <span>Candidate: {app.applicantName}</span>
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-3 shrink-0">
+                              <button
+                                onClick={() => withdrawApplication(app.id)}
+                                className="text-xs text-slate-400 hover:text-rose-600 transition-colors flex items-center gap-1"
+                                title="Withdraw application"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                                <span>Withdraw</span>
+                              </button>
+                            </div>
                           </div>
 
-                          <div className="text-xs text-slate-600 mt-1 flex flex-wrap items-center gap-3">
-                            <span className="font-semibold text-slate-800">{app.company}</span>
-                            <span>·</span>
-                            <span>Applied: {app.appliedDate}</span>
-                            <span>·</span>
-                            <span>Candidate: {app.applicantName}</span>
+                          {/* 4-Stage Application Pipeline Stepper */}
+                          <div
+                            data-testid={`application-pipeline-${app.id}`}
+                            className="bg-slate-50 border border-slate-200 rounded-xl p-3"
+                          >
+                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                              {APPLICATION_PIPELINE_STEPS.map((step, idx) => {
+                                const done = idx <= stageIdx;
+                                const isCurrent = idx === stageIdx;
+                                return (
+                                  <div key={step} className="flex items-center gap-2">
+                                    <span
+                                      className={`w-5 h-5 rounded-full text-[10px] font-bold flex items-center justify-center shrink-0 ${
+                                        done
+                                          ? 'bg-emerald-700 text-white'
+                                          : 'bg-white border border-slate-300 text-slate-400'
+                                      }`}
+                                    >
+                                      {done ? '✓' : idx + 1}
+                                    </span>
+                                    <span
+                                      className={`text-[11px] truncate ${
+                                        isCurrent
+                                          ? 'font-bold text-emerald-900'
+                                          : done
+                                          ? 'font-medium text-slate-700'
+                                          : 'text-slate-400'
+                                      }`}
+                                    >
+                                      {step}
+                                    </span>
+                                  </div>
+                                );
+                              })}
+                            </div>
                           </div>
 
                           {app.coverNote && (
-                            <p className="text-[11px] text-slate-500 italic mt-1.5 bg-slate-50 p-2 rounded">
+                            <p className="text-[11px] text-slate-500 italic bg-slate-50 p-2.5 rounded-lg border border-slate-100">
                               &quot;{app.coverNote}&quot;
                             </p>
                           )}
                         </div>
-
-                        <div className="flex items-center gap-3 shrink-0">
-                          <button
-                            onClick={() => withdrawApplication(app.id)}
-                            className="text-xs text-slate-400 hover:text-rose-600 transition-colors flex items-center gap-1"
-                            title="Withdraw application"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                            <span>Withdraw</span>
-                          </button>
-                        </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 ) : (
                   <div className="text-center py-12 text-slate-500">

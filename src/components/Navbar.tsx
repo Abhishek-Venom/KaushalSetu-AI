@@ -14,6 +14,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { formatSessionCountdown, getSessionTimerUrgency } from '../utils/sessionTimer';
+import { getPageTheme } from '../utils/pageTheme';
 
 export const Navbar: React.FC = () => {
   const {
@@ -31,6 +32,7 @@ export const Navbar: React.FC = () => {
   const [accountDropdownOpen, setAccountDropdownOpen] = useState(false);
 
   const timerUrgency = getSessionTimerUrgency(remainingSeconds);
+  const theme = getPageTheme(activeView);
 
   const handleNavClick = (view: AppView) => {
     setActiveView(view);
@@ -86,7 +88,11 @@ export const Navbar: React.FC = () => {
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-[#0B2620] text-white border-b border-[#1A433A] shadow-md">
+    <header
+      data-testid="site-navbar"
+      data-theme-name={theme.themeName}
+      className={`sticky top-0 z-40 ${theme.navbarClass} text-white border-b shadow-md transition-colors duration-300`}
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 gap-3">
           {/* Zone 1: Brand Wordmark */}
@@ -104,48 +110,64 @@ export const Navbar: React.FC = () => {
           </div>
 
           {/* Zone 2: Navigation Links */}
-          <nav className="hidden md:flex items-center gap-5 text-sm font-medium text-[#D1E6E0]">
+          <nav className="hidden md:flex items-center gap-4 lg:gap-5 text-xs lg:text-sm font-medium text-slate-200">
             <button
               onClick={() => handleNavClick('home')}
-              className={`hover:text-amber-300 transition-colors whitespace-nowrap shrink-0 ${
-                activeView === 'home' ? 'text-amber-400 font-semibold' : ''
+              className={`${theme.navHoverTextClass} transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
+                activeView === 'home' ? theme.navActiveTabClass : 'border-transparent'
               }`}
             >
               Home
             </button>
             <button
               onClick={() => handleNavClick('jobs')}
-              className={`hover:text-amber-300 transition-colors whitespace-nowrap shrink-0 ${
-                activeView === 'jobs' ? 'text-amber-400 font-semibold' : ''
+              className={`${theme.navHoverTextClass} transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
+                activeView === 'jobs' ? theme.navActiveTabClass : 'border-transparent'
               }`}
             >
               Find Jobs
             </button>
             <button
+              onClick={() => handleNavClick('skills')}
+              className={`${theme.navHoverTextClass} transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
+                activeView === 'skills' ? theme.navActiveTabClass : 'border-transparent'
+              }`}
+            >
+              Skill Hub
+            </button>
+            <button
+              onClick={() => handleNavClick('tools')}
+              className={`${theme.navHoverTextClass} transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
+                activeView === 'tools' ? theme.navActiveTabClass : 'border-transparent'
+              }`}
+            >
+              Career Tools
+            </button>
+            <button
               onClick={() => handleNavClick('dashboard')}
-              className={`flex items-center gap-1.5 hover:text-amber-300 transition-colors whitespace-nowrap shrink-0 ${
-                activeView === 'dashboard' ? 'text-amber-400 font-semibold' : ''
+              className={`flex items-center gap-1.5 ${theme.navHoverTextClass} transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
+                activeView === 'dashboard' ? theme.navActiveTabClass : 'border-transparent'
               }`}
             >
               Dashboard
               {applications.length > 0 && (
-                <span className="bg-amber-400/20 text-amber-300 text-xs px-1.5 py-0.5 rounded font-mono tabular-nums">
+                <span className="bg-white/15 text-amber-300 text-xs px-1.5 py-0.5 rounded font-mono tabular-nums">
                   {applications.length}
                 </span>
               )}
             </button>
             <button
               onClick={() => handleNavClick('about')}
-              className={`hover:text-amber-300 transition-colors whitespace-nowrap shrink-0 ${
-                activeView === 'about' ? 'text-amber-400 font-semibold' : ''
+              className={`hidden xl:inline-flex ${theme.navHoverTextClass} transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
+                activeView === 'about' ? theme.navActiveTabClass : 'border-transparent'
               }`}
             >
               Overview
             </button>
             <button
               onClick={() => handleNavClick('admin')}
-              className={`flex items-center gap-1 hover:text-amber-300 transition-colors whitespace-nowrap shrink-0 ${
-                activeView === 'admin' ? 'text-amber-400 font-semibold' : ''
+              className={`flex items-center gap-1 ${theme.navHoverTextClass} transition-colors whitespace-nowrap shrink-0 py-1 border-b-2 ${
+                activeView === 'admin' ? theme.navActiveTabClass : 'border-transparent'
               }`}
             >
               <ShieldCheck className="w-3.5 h-3.5 text-amber-400" />
@@ -159,11 +181,11 @@ export const Navbar: React.FC = () => {
               <div className="relative">
                 <button
                   onClick={() => setAccountDropdownOpen(!accountDropdownOpen)}
-                  className="flex items-center gap-2.5 px-3 py-1.5 rounded-lg bg-[#12372F] hover:bg-[#17463C] border border-[#23594D] text-xs text-white transition-colors"
+                  className={`flex items-center gap-2.5 px-3 py-1.5 rounded-lg ${theme.navControlBgClass} border text-xs text-white transition-colors`}
                   aria-expanded={accountDropdownOpen}
                   aria-haspopup="true"
                 >
-                  <div className="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center font-semibold text-[11px]">
+                  <div className="w-6 h-6 rounded-full bg-white/15 text-amber-300 flex items-center justify-center font-semibold text-[11px]">
                     {currentUser.name.charAt(0)}
                   </div>
                   <div className="text-left">
@@ -172,12 +194,12 @@ export const Navbar: React.FC = () => {
                       {currentUser.district}, {currentUser.state}
                     </div>
                   </div>
-                  <ChevronDown className="w-3.5 h-3.5 text-[#A8CBC2]" />
+                  <ChevronDown className="w-3.5 h-3.5 text-slate-300" />
                 </button>
 
                 {accountDropdownOpen && (
                   <div
-                    className="absolute right-0 mt-2 w-72 bg-[#0E2F28] border border-[#23594D] rounded-xl shadow-xl py-2 z-50 text-slate-200"
+                    className={`absolute right-0 mt-2 w-72 ${theme.navDropdownClass} border rounded-xl shadow-xl py-2 z-50 text-slate-200`}
                     onMouseLeave={() => setAccountDropdownOpen(false)}
                   >
                     <div className="px-4 py-2.5 border-b border-[#1D4B41]">
@@ -276,7 +298,7 @@ export const Navbar: React.FC = () => {
 
             <button
               onClick={() => handleNavClick('jobs')}
-              className="px-3.5 py-2 text-xs font-bold text-[#0B2620] bg-amber-400 hover:bg-amber-300 rounded-lg transition-colors whitespace-nowrap shadow-sm flex items-center gap-1.5"
+              className={`btn-sheen px-3.5 py-2 text-xs font-bold ${theme.navCtaClass} rounded-lg transition-colors whitespace-nowrap shadow-sm flex items-center gap-1.5`}
             >
               <Briefcase className="w-3.5 h-3.5" />
               Explore {jobs.length}+ Openings
@@ -302,7 +324,7 @@ export const Navbar: React.FC = () => {
 
       {/* Mobile dropdown menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-[#1A433A] bg-[#0B2620] px-4 pt-3 pb-6 space-y-3">
+        <div className={`md:hidden border-t ${theme.navbarClass} px-4 pt-3 pb-6 space-y-3`}>
           <div className="flex flex-col space-y-2 text-sm">
             <button
               onClick={() => handleNavClick('home')}
@@ -315,6 +337,18 @@ export const Navbar: React.FC = () => {
               className={`text-left py-2 px-3 rounded-lg ${activeView === 'jobs' ? 'bg-[#143D34] text-amber-300 font-semibold' : 'text-[#D1E6E0]'}`}
             >
               Find Jobs &amp; Internships
+            </button>
+            <button
+              onClick={() => handleNavClick('skills')}
+              className={`text-left py-2 px-3 rounded-lg ${activeView === 'skills' ? 'bg-[#143D34] text-amber-300 font-semibold' : 'text-[#D1E6E0]'}`}
+            >
+              Skill Hub (40 Proctored Tests)
+            </button>
+            <button
+              onClick={() => handleNavClick('tools')}
+              className={`text-left py-2 px-3 rounded-lg ${activeView === 'tools' ? 'bg-[#143D34] text-amber-300 font-semibold' : 'text-[#D1E6E0]'}`}
+            >
+              Career Tools (Salary &amp; ATS)
             </button>
             <button
               onClick={() => handleNavClick('dashboard')}

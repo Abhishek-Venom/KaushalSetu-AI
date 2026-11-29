@@ -59,6 +59,31 @@ export const ROLE_SKILL_REQUIREMENTS: Record<string, string[]> = {
     'Web Application Fundamentals',
     'Attention to Detail',
   ],
+  'Full-Stack Node.js & React Developer': [
+    'JavaScript',
+    'TypeScript',
+    'React',
+    'Node.js & Express',
+    'REST APIs',
+    'SQL',
+    'Git & GitHub',
+  ],
+  'Cloud & Cybersecurity Trainee': [
+    'Linux Basics',
+    'Cloud Computing (AWS/Azure)',
+    'Cybersecurity Fundamentals',
+    'Python',
+    'Git & GitHub',
+    'Troubleshooting',
+  ],
+  'Data Analyst (SQL & Power BI)': [
+    'SQL',
+    'Power BI & Data Visualization',
+    'MS Office / Excel',
+    'Python',
+    'Data Entry & Reporting',
+    'Problem Solving',
+  ],
 };
 
 export const COURSE_RECOMMENDATIONS_DATABASE: Record<string, RecommendedCourse[]> = {

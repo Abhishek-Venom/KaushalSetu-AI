@@ -26,6 +26,7 @@ import {
 export const SkillTestTabView: React.FC = () => {
   const {
     currentUser,
+    authHydrated,
     skillTestTarget,
     startSkillTest,
     submitSkillTest,
@@ -44,11 +45,15 @@ export const SkillTestTabView: React.FC = () => {
   const answersRef = useRef<Record<string, number>>({});
   const attemptRef = useRef<SkillTestAttemptStart | null>(null);
   const submittedOnceRef = useRef<boolean>(false);
+  const autoStartedRef = useRef<boolean>(false);
 
   answersRef.current = answers;
   attemptRef.current = attempt;
 
   const skillName = skillTestTarget || 'React';
+  const alreadyVerified = Boolean(
+    currentUser?.skills.some((s) => s.trim().toLowerCase() === skillName.toLowerCase())
+  );
 
   const executeSubmit = useCallback(
     async (violationReason: SkillTestViolationReason | null = null) => {
@@ -79,7 +84,7 @@ export const SkillTestTabView: React.FC = () => {
     [submitSkillTest]
   );
 
-  const handleStartTest = async () => {
+  const handleStartTest = useCallback(async () => {
     setErrorMsg('');
     setSecurityBanner('');
     submittedOnceRef.current = false;
@@ -100,7 +105,15 @@ export const SkillTestTabView: React.FC = () => {
     setAttempt(res.attempt);
     setTestRemainingSec(res.attempt.durationSeconds);
     setPhase('active');
-  };
+  }, [skillName, startSkillTest]);
+
+  // Auto-start test immediately after clicking a skill when candidate session is active
+  useEffect(() => {
+    if (!authHydrated || !currentUser || alreadyVerified || phase !== 'ready') return;
+    if (autoStartedRef.current) return;
+    autoStartedRef.current = true;
+    void handleStartTest();
+  }, [authHydrated, currentUser, alreadyVerified, phase, handleStartTest]);
 
   // Countdown timer during active exam
   useEffect(() => {
@@ -123,7 +136,7 @@ export const SkillTestTabView: React.FC = () => {
   useEffect(() => {
     if (phase !== 'active') return;
 
-    const armedAt = Date.now() + 250;
+    const armedAt = Date.now() + 900;
 
     const handleVisibilityChange = () => {
       if (document.hidden) {
@@ -183,6 +196,22 @@ export const SkillTestTabView: React.FC = () => {
     setActiveView('dashboard');
   };
 
+  if (!authHydrated) {
+    return (
+      <main className="min-h-screen bg-[#F6F8F7] flex items-center justify-center p-6">
+        <div className="bg-white max-w-md w-full rounded-2xl border border-slate-200 shadow-lg p-7 text-center space-y-3">
+          <div className="w-12 h-12 rounded-2xl bg-[#0B2620] text-amber-400 flex items-center justify-center mx-auto animate-pulse">
+            <ShieldCheck className="w-6 h-6" />
+          </div>
+          <h1 className="text-lg font-extrabold text-slate-900">Starting {skillName} Assessment</h1>
+          <p className="text-xs text-slate-600 leading-relaxed">
+            Verifying your active session and loading your 10 proctored questions...
+          </p>
+        </div>
+      </main>
+    );
+  }
+
   if (!currentUser) {
     return (
       <main className="min-h-screen bg-[#F6F8F7] flex items-center justify-center p-6">
@@ -201,7 +230,7 @@ export const SkillTestTabView: React.FC = () => {
               window.history.replaceState({}, '', '/');
               openAuthPage('login');
             }}
-            className="w-full py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-xl"
+            className="cursor-option w-full py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-xl"
           >
             Go to Candidate Sign In
           </button>
@@ -209,10 +238,6 @@ export const SkillTestTabView: React.FC = () => {
       </main>
     );
   }
-
-  const alreadyVerified = currentUser.skills.some(
-    (s) => s.trim().toLowerCase() === skillName.toLowerCase()
-  );
 
   const answeredCount = attempt
     ? attempt.questions.filter((q) => typeof answers[q.id] === 'number').length
@@ -314,15 +339,15 @@ export const SkillTestTabView: React.FC = () => {
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
                     <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
                       <div className="text-slate-500 font-medium">Questions</div>
-                      <div className="text-lg font-extrabold text-slate-900 mt-0.5 font-mono">5 MCQs</div>
+                      <div className="text-lg font-extrabold text-slate-900 mt-0.5 font-mono">10 MCQs</div>
                     </div>
                     <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
                       <div className="text-slate-500 font-medium">Time Limit</div>
-                      <div className="text-lg font-extrabold text-slate-900 mt-0.5 font-mono">05:00 Mins</div>
+                      <div className="text-lg font-extrabold text-slate-900 mt-0.5 font-mono">10:00 Mins</div>
                     </div>
                     <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
                       <div className="text-slate-500 font-medium">Passing Score</div>
-                      <div className="text-lg font-extrabold text-emerald-800 mt-0.5 font-mono">60% (3/5)</div>
+                      <div className="text-lg font-extrabold text-emerald-800 mt-0.5 font-mono">60% (6/10)</div>
                     </div>
                   </div>
 
@@ -417,10 +442,10 @@ export const SkillTestTabView: React.FC = () => {
                         return (
                           <label
                             key={oIdx}
-                            className={`flex items-center gap-3 p-3 rounded-xl border text-xs sm:text-sm cursor-pointer transition-colors ${
+                            className={`cursor-option option-interactive flex items-center gap-3 p-3.5 rounded-xl border text-xs sm:text-sm ${
                               isChecked
-                                ? 'bg-emerald-50 border-emerald-600 text-emerald-950 font-semibold'
-                                : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100/80'
+                                ? 'bg-emerald-50 border-emerald-600 text-emerald-950 font-semibold shadow-xs'
+                                : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-emerald-50/40 hover:border-emerald-400'
                             }`}
                           >
                             <input
@@ -501,7 +526,7 @@ export const SkillTestTabView: React.FC = () => {
                         } and automatically submitted your test.`
                       : result.passed
                       ? `${result.skill} has been permanently added to your KaushalSetu AI verified skill profile.`
-                      : 'Minimum 60% score (3 out of 5 correct answers) is required to add this skill.'}
+                      : `Minimum 60% score (${Math.ceil(result.totalQuestions * 0.6)} out of ${result.totalQuestions} correct answers) is required to add this skill.`}
                   </p>
                 </div>
               </div>

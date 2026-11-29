@@ -8,6 +8,7 @@ import {
   SkillTestViolationReason,
 } from '../types';
 import { SAMPLE_JOBS } from '../data/sampleJobs';
+import { SESSION_TOKEN_STORAGE_KEY } from '../data/skillTestCatalog';
 import {
   SESSION_CRITICAL_SECONDS,
   SESSION_DURATION_MS,
@@ -15,11 +16,21 @@ import {
   computeRemainingSeconds,
 } from '../utils/sessionTimer';
 
-export type AppView = 'home' | 'jobs' | 'dashboard' | 'about' | 'admin' | 'auth' | 'skill-test';
+export type AppView =
+  | 'home'
+  | 'jobs'
+  | 'skills'
+  | 'tools'
+  | 'dashboard'
+  | 'about'
+  | 'admin'
+  | 'auth'
+  | 'skill-test';
 
 interface JobFiltersState {
   keyword: string;
   location: string;
+  state: string;
   category: string;
   jobType: string;
   experienceLevel: string;
@@ -49,26 +60,37 @@ export interface SubmitSkillTestResponse {
 interface JobContextType {
   jobs: Job[];
   currentUser: UserProfile | null;
+  authHydrated: boolean;
+  sessionToken: string | null;
   sessionExpiresAt: number | null;
   remainingSeconds: number;
   savedJobIds: string[];
   applications: Application[];
   filters: JobFiltersState;
   activeView: AppView;
+  dashboardTab: 'recommended' | 'saved' | 'applications';
   authMode: 'login' | 'signup';
   skillTestTarget: string;
   selectedJob: Job | null;
   applyJobModal: Job | null;
+  compareJobIds: string[];
+  compareModalOpen: boolean;
+  commandPaletteOpen: boolean;
   notification: { message: string; type: 'success' | 'info' | 'error' } | null;
 
   // Actions
   setActiveView: (view: AppView) => void;
+  setDashboardTab: (tab: 'recommended' | 'saved' | 'applications') => void;
   setAuthMode: (mode: 'login' | 'signup') => void;
   openAuthPage: (mode?: 'login' | 'signup') => void;
   refreshJobs: () => Promise<void>;
   setJobsList: (jobs: Job[]) => void;
   setSelectedJob: (job: Job | null) => void;
   setApplyJobModal: (job: Job | null) => void;
+  toggleCompareJob: (jobId: string) => void;
+  clearCompareJobs: () => void;
+  setCompareModalOpen: (open: boolean) => void;
+  setCommandPaletteOpen: (open: boolean) => void;
   updateFilters: (partial: Partial<JobFiltersState>) => void;
   resetFilters: () => void;
   toggleSaveJob: (jobId: string) => Promise<void>;
@@ -106,6 +128,7 @@ interface JobContextType {
 const initialFilters: JobFiltersState = {
   keyword: '',
   location: '',
+  state: '',
   category: '',
   jobType: '',
   experienceLevel: '',
@@ -117,18 +140,47 @@ const initialFilters: JobFiltersState = {
 
 const SKILL_TEST_CHANNEL_NAME = 'ks_skill_test_channel';
 
-function getInitialRouteState(): { view: AppView; skill: string } {
+function getInitialRouteState(): { view: AppView; skill: string; initialToken: string | null } {
   if (typeof window === 'undefined') {
-    return { view: 'auth', skill: '' };
+    return { view: 'auth', skill: '', initialToken: null };
   }
+
+  let initialToken: string | null = null;
+  const rawHash = window.location.hash || '';
+  if (rawHash.includes('st=')) {
+    const hashParams = new URLSearchParams(rawHash.startsWith('#') ? rawHash.slice(1) : rawHash);
+    const hashToken = hashParams.get('st')?.trim();
+    if (hashToken) {
+      initialToken = hashToken;
+      try {
+        window.localStorage.setItem(SESSION_TOKEN_STORAGE_KEY, hashToken);
+      } catch {
+        // Ignore storage write errors in restricted contexts
+      }
+    }
+    hashParams.delete('st');
+    const remainingHash = hashParams.toString();
+    const cleanUrl = `${window.location.pathname}${window.location.search}${remainingHash ? `#${remainingHash}` : ''}`;
+    window.history.replaceState({}, '', cleanUrl);
+  }
+
+  if (!initialToken) {
+    try {
+      initialToken = window.localStorage.getItem(SESSION_TOKEN_STORAGE_KEY) || null;
+    } catch {
+      initialToken = null;
+    }
+  }
+
   const params = new URLSearchParams(window.location.search);
   if (params.get('view') === 'skill-test') {
     return {
       view: 'skill-test',
       skill: (params.get('skill') || '').trim(),
+      initialToken,
     };
   }
-  return { view: 'auth', skill: '' };
+  return { view: 'auth', skill: '', initialToken };
 }
 
 const JobContext = createContext<JobContextType | undefined>(undefined);
@@ -137,20 +189,26 @@ export const JobProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const initialRoute = useRef(getInitialRouteState());
   const [jobs, setJobs] = useState<Job[]>(SAMPLE_JOBS);
   const [activeView, setActiveViewState] = useState<AppView>(initialRoute.current.view);
+  const [dashboardTab, setDashboardTab] = useState<'recommended' | 'saved' | 'applications'>('recommended');
   const [skillTestTarget] = useState<string>(initialRoute.current.skill);
   const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
   const [selectedJob, setSelectedJob] = useState<Job | null>(null);
   const [applyJobModal, setApplyJobModalState] = useState<Job | null>(null);
+  const [compareJobIds, setCompareJobIds] = useState<string[]>([]);
+  const [compareModalOpen, setCompareModalOpen] = useState<boolean>(false);
+  const [commandPaletteOpen, setCommandPaletteOpen] = useState<boolean>(false);
   const [filters, setFilters] = useState<JobFiltersState>(initialFilters);
   const [notification, setNotification] = useState<{ message: string; type: 'success' | 'info' | 'error' } | null>(null);
 
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
+  const [authHydrated, setAuthHydrated] = useState<boolean>(false);
+  const [sessionToken, setSessionToken] = useState<string | null>(initialRoute.current.initialToken);
   const [sessionExpiresAt, setSessionExpiresAt] = useState<number | null>(null);
   const [remainingSeconds, setRemainingSeconds] = useState<number>(0);
   const [savedJobIds, setSavedJobIds] = useState<string[]>([]);
   const [applications, setApplications] = useState<Application[]>([]);
 
-  const authTokenRef = useRef<string | null>(null);
+  const authTokenRef = useRef<string | null>(initialRoute.current.initialToken);
   const sessionActiveRef = useRef(false);
   const hasUserNavigatedRef = useRef(false);
   const warnedTwoMinRef = useRef(false);
@@ -206,6 +264,12 @@ export const JobProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         // Clear local session state regardless of network status
       }
       authTokenRef.current = null;
+      setSessionToken(null);
+      try {
+        window.localStorage.removeItem(SESSION_TOKEN_STORAGE_KEY);
+      } catch {
+        // Ignore storage removal errors
+      }
       sessionActiveRef.current = false;
       warnedTwoMinRef.current = false;
       warnedOneMinRef.current = false;
@@ -264,6 +328,12 @@ export const JobProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
 
       if (payload.token) {
         authTokenRef.current = payload.token;
+        setSessionToken(payload.token);
+        try {
+          window.localStorage.setItem(SESSION_TOKEN_STORAGE_KEY, payload.token);
+        } catch {
+          // Ignore storage write errors
+        }
       }
       sessionActiveRef.current = true;
       warnedTwoMinRef.current = false;
@@ -303,28 +373,62 @@ export const JobProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     setJobs(nextJobs);
   }, []);
 
-  // Listen for passed skill test broadcasts from another browser tab
+  // Listen for passed skill test broadcasts and tab focus returns across partitioned contexts
   useEffect(() => {
-    if (typeof window === 'undefined' || typeof BroadcastChannel === 'undefined') {
+    if (typeof window === 'undefined') {
       return;
     }
-    const channel = new BroadcastChannel(SKILL_TEST_CHANNEL_NAME);
-    channel.onmessage = (event) => {
-      const msg = event.data as {
-        type?: string;
-        skill?: string;
-        passed?: boolean;
-        user?: UserProfile;
+
+    let channel: BroadcastChannel | null = null;
+    if (typeof BroadcastChannel !== 'undefined') {
+      channel = new BroadcastChannel(SKILL_TEST_CHANNEL_NAME);
+      channel.onmessage = (event) => {
+        const msg = event.data as {
+          type?: string;
+          skill?: string;
+          passed?: boolean;
+          user?: UserProfile;
+        };
+        if (msg?.type === 'SKILL_TEST_COMPLETED' && msg.passed && msg.user) {
+          setCurrentUser(msg.user);
+          showNotification(`Skill verified! "${msg.skill}" has been added to your profile.`, 'success');
+        }
       };
-      if (msg?.type === 'SKILL_TEST_COMPLETED' && msg.passed && msg.user) {
-        setCurrentUser(msg.user);
-        showNotification(`Skill verified! "${msg.skill}" has been added to your profile.`, 'success');
+    }
+
+    let lastSyncAt = 0;
+    const syncOnReturn = async () => {
+      if (initialRoute.current.view === 'skill-test') return;
+      if (!sessionActiveRef.current || !authTokenRef.current) return;
+      if (document.visibilityState && document.visibilityState !== 'visible') return;
+      const now = Date.now();
+      if (now - lastSyncAt < 1500) return;
+      lastSyncAt = now;
+      try {
+        const { res, data } = await rawApiFetch('/api/auth/me');
+        if (res.ok && data?.user) {
+          setCurrentUser(data.user);
+        }
+      } catch {
+        // Ignore transient sync errors
       }
     };
-    return () => {
-      channel.close();
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        void syncOnReturn();
+      }
     };
-  }, [showNotification]);
+
+    window.addEventListener('focus', syncOnReturn);
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return () => {
+      channel?.close();
+      window.removeEventListener('focus', syncOnReturn);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [rawApiFetch, showNotification]);
 
   // Bootstrap existing candidate session & jobs list from Express backend
   useEffect(() => {
@@ -340,7 +444,11 @@ export const JobProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
           setJobs(jobsRes.data.jobs);
         }
 
-        if (!active || !meRes.res.ok) return;
+        if (!active) return;
+        if (!meRes.res.ok) {
+          setAuthHydrated(true);
+          return;
+        }
         const data = meRes.data;
 
         if (data.user) {
@@ -348,7 +456,16 @@ export const JobProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
           if (!hasUserNavigatedRef.current && initialRoute.current.view !== 'skill-test') {
             setActiveViewState('home');
           }
+          setAuthHydrated(true);
           return;
+        }
+
+        authTokenRef.current = null;
+        setSessionToken(null);
+        try {
+          window.localStorage.removeItem(SESSION_TOKEN_STORAGE_KEY);
+        } catch {
+          // Ignore storage removal errors
         }
 
         if (data.sessionExpired && initialRoute.current.view !== 'skill-test') {
@@ -358,6 +475,10 @@ export const JobProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         }
       } catch {
         // Ignore transient network failures during initial mount
+      } finally {
+        if (active) {
+          setAuthHydrated(true);
+        }
       }
     };
 
@@ -406,6 +527,27 @@ export const JobProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const resetFilters = () => {
     setFilters(initialFilters);
   };
+
+  const toggleCompareJob = useCallback(
+    (jobId: string) => {
+      setCompareJobIds((prev) => {
+        if (prev.includes(jobId)) {
+          return prev.filter((id) => id !== jobId);
+        }
+        if (prev.length >= 3) {
+          showNotification('You can compare up to 3 jobs side-by-side at once.', 'info');
+          return prev;
+        }
+        return [...prev, jobId];
+      });
+    },
+    [showNotification]
+  );
+
+  const clearCompareJobs = useCallback(() => {
+    setCompareJobIds([]);
+    setCompareModalOpen(false);
+  }, []);
 
   const toggleSaveJob = async (jobId: string) => {
     if (!currentUser) {
@@ -683,24 +825,35 @@ export const JobProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       value={{
         jobs,
         currentUser,
+        authHydrated,
+        sessionToken,
         sessionExpiresAt,
         remainingSeconds,
         savedJobIds,
         applications,
         filters,
         activeView,
+        dashboardTab,
         authMode,
         skillTestTarget,
         selectedJob,
         applyJobModal,
+        compareJobIds,
+        compareModalOpen,
+        commandPaletteOpen,
         notification,
         setActiveView,
+        setDashboardTab,
         setAuthMode,
         openAuthPage,
         refreshJobs,
         setJobsList,
         setSelectedJob,
         setApplyJobModal,
+        toggleCompareJob,
+        clearCompareJobs,
+        setCompareModalOpen,
+        setCommandPaletteOpen,
         updateFilters,
         resetFilters,
         toggleSaveJob,

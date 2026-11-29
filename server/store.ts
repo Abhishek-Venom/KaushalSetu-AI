@@ -57,10 +57,13 @@ interface DatabaseSchema {
   users: Record<string, StoredUserRecord>;
   sessions: Record<string, SessionRecord>;
   jobs: Job[];
+  catalogVersion?: number;
   adminConfig: AdminConfig;
   adminSessions: Record<string, AdminSessionRecord>;
   skillTestAttempts: Record<string, StoredSkillTestAttempt>;
 }
+
+const CURRENT_CATALOG_VERSION = 3;
 
 export interface AuthResponsePayload {
   user: UserProfile;
@@ -174,6 +177,7 @@ export function createAuthStore(dbFilePath: string, options: AuthStoreOptions = 
             users: parsed.users,
             sessions: parsed.sessions,
             jobs: Array.isArray(parsed.jobs) && parsed.jobs.length > 0 ? parsed.jobs : [],
+            catalogVersion: typeof parsed.catalogVersion === 'number' ? parsed.catalogVersion : 1,
             adminConfig: parsed.adminConfig && typeof parsed.adminConfig === 'object'
               ? { passcodeHash: parsed.adminConfig.passcodeHash ?? null }
               : { passcodeHash: null },
@@ -196,6 +200,7 @@ export function createAuthStore(dbFilePath: string, options: AuthStoreOptions = 
         users: {},
         sessions: {},
         jobs: [],
+        catalogVersion: CURRENT_CATALOG_VERSION,
         adminConfig: { passcodeHash: null },
         adminSessions: {},
         skillTestAttempts: {},
@@ -220,6 +225,16 @@ export function createAuthStore(dbFilePath: string, options: AuthStoreOptions = 
     // Seed default sample jobs if none persisted yet
     if (!Array.isArray(db.jobs) || db.jobs.length === 0) {
       db.jobs = SAMPLE_JOBS.map(cloneJob);
+      db.catalogVersion = CURRENT_CATALOG_VERSION;
+      dirty = true;
+    } else if ((db.catalogVersion ?? 1) < CURRENT_CATALOG_VERSION) {
+      const existingIds = new Set(db.jobs.map((j) => j.id));
+      for (const sample of SAMPLE_JOBS) {
+        if (!existingIds.has(sample.id)) {
+          db.jobs.push(cloneJob(sample));
+        }
+      }
+      db.catalogVersion = CURRENT_CATALOG_VERSION;
       dirty = true;
     }
 

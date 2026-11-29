@@ -436,21 +436,24 @@ export const AdminConsoleView: React.FC = () => {
 
   if (!authenticated) {
     return (
-      <div className="min-h-[78vh] bg-[#F6F8F7] py-12 px-4 flex items-center justify-center">
+      <div className="min-h-[78vh] py-12 px-4 flex items-center justify-center">
         <div className="bg-white w-full max-w-md rounded-2xl border border-slate-200 shadow-lg overflow-hidden">
-          <div className="bg-[#0B2620] text-white p-6">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/35 text-amber-300 text-[11px] font-semibold mb-2">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>KaushalSetu AI Administration</span>
+          <div className="relative bg-gradient-to-br from-[#261322] via-[#381B31] to-[#4A223F] text-white p-6 overflow-hidden">
+            <div className="hero-mesh-grid hero-spotlight absolute inset-0 pointer-events-none" aria-hidden="true" />
+            <div className="relative z-10">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-400/15 border border-rose-300/35 text-rose-200 text-[11px] font-semibold mb-2">
+                <ShieldCheck className="w-3.5 h-3.5 text-rose-300" />
+                <span>KaushalSetu AI Administration</span>
+              </div>
+              <h1 className="text-xl font-extrabold text-white">
+                {setupRequired ? 'First-Run Admin Setup' : 'Admin Console Sign In'}
+              </h1>
+              <p className="text-xs text-rose-100/85 mt-1">
+                {setupRequired
+                  ? 'Set an initial administrator passcode to manage jobs, applications, and candidate accounts.'
+                  : 'Sign in with your administrator passcode and CAPTCHA verification.'}
+              </p>
             </div>
-            <h1 className="text-xl font-extrabold text-white">
-              {setupRequired ? 'First-Run Admin Setup' : 'Admin Console Sign In'}
-            </h1>
-            <p className="text-xs text-[#CBE3DC] mt-1">
-              {setupRequired
-                ? 'Set an initial administrator passcode to manage jobs, applications, and candidate accounts.'
-                : 'Sign in with your administrator passcode and CAPTCHA verification.'}
-            </p>
           </div>
 
           <div className="p-6">
@@ -520,7 +523,7 @@ export const AdminConsoleView: React.FC = () => {
                 <button
                   type="submit"
                   disabled={authSubmitting}
-                  className="w-full py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl transition-colors shadow disabled:opacity-60"
+                  className="btn-sheen w-full py-2.5 bg-rose-700 hover:bg-rose-800 text-white font-bold rounded-xl transition-colors shadow disabled:opacity-60"
                 >
                   {authSubmitting ? 'Saving Admin Passcode...' : 'Claim Admin Access & Open Console'}
                 </button>
@@ -558,7 +561,7 @@ export const AdminConsoleView: React.FC = () => {
                 <button
                   type="submit"
                   disabled={authSubmitting}
-                  className="w-full py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl transition-colors shadow disabled:opacity-60"
+                  className="btn-sheen w-full py-2.5 bg-rose-700 hover:bg-rose-800 text-white font-bold rounded-xl transition-colors shadow disabled:opacity-60"
                 >
                   {authSubmitting ? 'Verifying...' : 'Sign In to Admin Console'}
                 </button>
@@ -571,7 +574,7 @@ export const AdminConsoleView: React.FC = () => {
   }
 
   return (
-    <div className="bg-[#F6F8F7] min-h-screen py-8">
+    <div className="min-h-screen py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         {/* Breadcrumb */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs text-slate-500">
@@ -606,15 +609,16 @@ export const AdminConsoleView: React.FC = () => {
           </div>
         </div>
 
-        {/* Admin Header */}
-        <div className="bg-[#0B2620] text-white rounded-2xl p-6 border border-[#1E5045] shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/35 text-amber-300 text-[11px] font-semibold mb-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-amber-400" />
+        {/* Titanium Crimson Admin Header */}
+        <div className="relative bg-gradient-to-br from-[#261322] via-[#381B31] to-[#4A223F] text-white rounded-2xl p-6 border border-[#5C2D4F] shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4 overflow-hidden">
+          <div className="hero-mesh-grid hero-spotlight absolute inset-0 pointer-events-none" aria-hidden="true" />
+          <div className="relative z-10">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-400/15 border border-rose-300/35 text-rose-200 text-[11px] font-semibold mb-1.5">
+              <ShieldCheck className="w-3.5 h-3.5 text-rose-300" />
               <span>Platform Governance &amp; Placement Operations</span>
             </div>
             <h1 className="text-2xl font-extrabold tracking-tight text-white">KaushalSetu AI Admin Controls</h1>
-            <p className="text-xs text-[#CBE3DC] mt-1">
+            <p className="text-xs text-rose-100/85 mt-1">
               Publish fresher openings, review candidate applications across districts, and moderate user access.
             </p>
           </div>

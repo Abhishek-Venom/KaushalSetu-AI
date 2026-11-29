@@ -4,7 +4,7 @@ import heroYouthImg from '../assets/images/hero_rural_youth_1795893647396.jpg';
 import { Search, MapPin, Sparkles, ArrowRight, GraduationCap } from 'lucide-react';
 
 export const HeroSection: React.FC = () => {
-  const { updateFilters, setActiveView } = useJobContext();
+  const { jobs, updateFilters, setActiveView, setCommandPaletteOpen } = useJobContext();
   const [keyword, setKeyword] = useState('');
   const [location, setLocation] = useState('');
   const [category, setCategory] = useState('');
@@ -28,8 +28,9 @@ export const HeroSection: React.FC = () => {
   };
 
   return (
-    <section className="relative bg-gradient-to-b from-[#0B2620] via-[#10352D] to-[#144238] text-white pt-10 pb-14 px-4 sm:px-6 lg:px-8 border-b border-[#1D4E43]">
-      <div className="max-w-6xl mx-auto">
+    <section className="relative bg-gradient-to-b from-[#0B2620] via-[#10352D] to-[#144238] text-white pt-10 pb-14 px-4 sm:px-6 lg:px-8 border-b border-[#1D4E43] overflow-hidden">
+      <div className="hero-mesh-grid hero-spotlight absolute inset-0 pointer-events-none" aria-hidden="true" />
+      <div className="max-w-6xl mx-auto relative z-10">
         {/* 2-Column Editorial Hero Split */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
           {/* Left Copy Column */}
@@ -129,11 +130,13 @@ export const HeroSection: React.FC = () => {
               >
                 <option value="">All Sectors</option>
                 <option value="IT & Software Development">IT & Software</option>
+                <option value="Data & Analytics">Data & Analytics</option>
                 <option value="Agri-Tech & Logistics">Agri-Tech</option>
                 <option value="Digital Services & E-Governance">Digital / CSC</option>
                 <option value="Rural Banking & Finance">Rural Banking</option>
                 <option value="Solar & Renewable Energy">Solar Energy</option>
                 <option value="Telecom & Networking">Telecom</option>
+                <option value="Customer Support & Operations">Support & Ops</option>
               </select>
             </div>
 
@@ -141,7 +144,7 @@ export const HeroSection: React.FC = () => {
             <div className="md:col-span-2">
               <button
                 type="submit"
-                className="w-full py-3 px-4 bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-900 text-white font-semibold text-sm rounded-xl transition-all shadow-md flex items-center justify-center gap-2 whitespace-nowrap"
+                className="btn-sheen w-full py-3 px-4 bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-900 text-white font-semibold text-sm rounded-xl transition-all shadow-md flex items-center justify-center gap-2 whitespace-nowrap"
               >
                 <span>Find Jobs</span>
                 <ArrowRight className="w-4 h-4" />
@@ -149,43 +152,55 @@ export const HeroSection: React.FC = () => {
             </div>
           </form>
 
-          {/* Quick Search Tags */}
-          <div className="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-            <span className="font-medium text-slate-700">Popular searches:</span>
-            {['React Developer', 'Python Trainee', 'AgriTech IoT', 'CSC Coordinator', 'Micro-Banking', 'Solar Technician', 'Remote Intern'].map((tag) => (
-              <button
-                key={tag}
-                type="button"
-                onClick={() => handleQuickTagClick(tag)}
-                className="text-slate-600 hover:text-emerald-800 hover:underline px-1.5 py-0.5 rounded transition-colors"
-              >
-                {tag}
-              </button>
-            ))}
+          {/* Quick Search Tags + Command Palette */}
+          <div className="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-medium text-slate-700">Popular searches:</span>
+              {['Node.js', 'Flutter', 'Cybersecurity', 'Power BI', 'AWS Cloud', 'React Developer', 'Solar Technician'].map((tag) => (
+                <button
+                  key={tag}
+                  type="button"
+                  onClick={() => handleQuickTagClick(tag)}
+                  className="cursor-option option-interactive text-slate-600 hover:text-emerald-900 hover:bg-emerald-50 px-2 py-0.5 rounded-md border border-transparent hover:border-emerald-200 transition-colors"
+                >
+                  {tag}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => setCommandPaletteOpen(true)}
+              data-testid="hero-quick-jump-btn"
+              className="cursor-option option-interactive px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-900 border border-slate-200 hover:border-emerald-300 font-mono text-[11px] font-semibold transition-colors whitespace-nowrap"
+            >
+              Quick Jump (⌘K)
+            </button>
           </div>
         </div>
 
         {/* 4-Item Proof & Trust Grid (full-width below split hero) */}
         <div className="mt-10 grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="bg-[#0F322A]/85 border border-[#23594D] rounded-xl p-4 text-center">
-            <div className="text-2xl sm:text-3xl font-extrabold text-amber-400 font-mono tabular-nums">18+</div>
+          <div className="card-lift hover-spotlight hover-spotlight-dark bg-[#0F322A]/85 border border-[#23594D] hover:border-amber-400/50 rounded-xl p-4 text-center">
+            <div className="text-2xl sm:text-3xl font-extrabold text-amber-400 font-mono tabular-nums" data-testid="hero-jobs-count">
+              {jobs.length}+
+            </div>
             <div className="text-xs text-white mt-1 font-medium">Verified Fresher Jobs</div>
             <div className="text-[11px] text-[#A2C8BE]">Rural &amp; Tier-2 hubs</div>
           </div>
 
-          <div className="bg-[#0F322A]/85 border border-[#23594D] rounded-xl p-4 text-center">
+          <div className="card-lift hover-spotlight hover-spotlight-dark bg-[#0F322A]/85 border border-[#23594D] hover:border-amber-400/50 rounded-xl p-4 text-center">
             <div className="text-2xl sm:text-3xl font-extrabold text-amber-400 font-mono tabular-nums">100%</div>
             <div className="text-xs text-white mt-1 font-medium">Transparent Matching</div>
             <div className="text-[11px] text-[#A2C8BE]">Real skill-gap breakdown</div>
           </div>
 
-          <div className="bg-[#0F322A]/85 border border-[#23594D] rounded-xl p-4 text-center">
+          <div className="card-lift hover-spotlight hover-spotlight-dark bg-[#0F322A]/85 border border-[#23594D] hover:border-amber-400/50 rounded-xl p-4 text-center">
             <div className="text-2xl sm:text-3xl font-extrabold text-amber-400 font-mono tabular-nums">Free</div>
             <div className="text-xs text-white mt-1 font-medium">Govt. Skilling Links</div>
             <div className="text-[11px] text-[#A2C8BE]">PMKVY, SWAYAM &amp; NPTEL</div>
           </div>
 
-          <div className="bg-[#0F322A]/85 border border-[#23594D] rounded-xl p-4 text-center">
+          <div className="card-lift hover-spotlight hover-spotlight-dark bg-[#0F322A]/85 border border-[#23594D] hover:border-amber-400/50 rounded-xl p-4 text-center">
             <div className="text-2xl sm:text-3xl font-extrabold text-amber-400 font-mono tabular-nums">36</div>
             <div className="text-xs text-white mt-1 font-medium">States &amp; UTs Covered</div>
             <div className="text-[11px] text-[#A2C8BE]">Pan-India district mapping</div>

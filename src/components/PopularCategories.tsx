@@ -1,10 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useJobContext } from '../context/JobContext';
 import { POPULAR_CATEGORIES } from '../data/sampleJobs';
+import { computeCategoryCounts } from '../utils/careerInsights';
+import { handleSpotlightMove } from '../utils/hoverSpotlight';
 import softwarePathwayImg from '../assets/images/pathway_software_fresher_1795893648542.jpg';
 import agritechPathwayImg from '../assets/images/pathway_agritech_solar_1795893648482.jpg';
 import digitalSevaPathwayImg from '../assets/images/pathway_digital_seva_1795893649344.jpg';
-import { Code, Sprout, Globe, Landmark, Sun, Radio, ArrowUpRight } from 'lucide-react';
+import { Code, Sprout, Globe, Landmark, Sun, Radio, BarChart3, Headphones, ArrowUpRight } from 'lucide-react';
 
 const CATEGORY_ICONS: Record<string, React.ReactNode> = {
   Code: <Code className="w-5 h-5" />,
@@ -13,6 +15,8 @@ const CATEGORY_ICONS: Record<string, React.ReactNode> = {
   Landmark: <Landmark className="w-5 h-5" />,
   Sun: <Sun className="w-5 h-5" />,
   Radio: <Radio className="w-5 h-5" />,
+  BarChart3: <BarChart3 className="w-5 h-5" />,
+  Headphones: <Headphones className="w-5 h-5" />,
 };
 
 interface PathwaySpotlight {
@@ -56,8 +60,9 @@ const PATHWAY_SPOTLIGHTS: PathwaySpotlight[] = [
 ];
 
 export const PopularCategories: React.FC = () => {
-  const { updateFilters, setActiveView } = useJobContext();
+  const { jobs, updateFilters, setActiveView } = useJobContext();
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+  const categoryCounts = useMemo(() => computeCategoryCounts(jobs), [jobs]);
 
   const handleCategorySelect = (categoryTitle: string) => {
     updateFilters({ category: categoryTitle });
@@ -88,8 +93,9 @@ export const PopularCategories: React.FC = () => {
             <button
               key={item.id}
               type="button"
+              onMouseMove={handleSpotlightMove}
               onClick={() => handleCategorySelect(item.categoryFilter)}
-              className="group relative rounded-2xl overflow-hidden border border-slate-200 hover:border-emerald-600 shadow-xs hover:shadow-lg transition-all text-left bg-[#0B2620]"
+              className="card-lift cursor-inspect hover-spotlight hover-spotlight-dark group relative rounded-2xl overflow-hidden border border-slate-200 hover:border-emerald-600 shadow-xs hover:shadow-xl transition-all text-left bg-[#0B2620]"
             >
               <div className="aspect-[4/3] w-full overflow-hidden bg-[#10352D]">
                 {!failedImages[item.id] ? (
@@ -98,7 +104,7 @@ export const PopularCategories: React.FC = () => {
                     alt={item.imageAlt}
                     referrerPolicy="no-referrer"
                     onError={() => setFailedImages((prev) => ({ ...prev, [item.id]: true }))}
-                    className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                    className="w-full h-full object-cover group-hover:scale-[1.05] transition-transform duration-300"
                   />
                 ) : (
                   <div className="w-full h-full bg-gradient-to-br from-[#144238] to-[#0B2620] flex items-center justify-center">
@@ -110,7 +116,7 @@ export const PopularCategories: React.FC = () => {
               {/* Scrim overlay for WCAG AA contrast */}
               <div className="absolute inset-0 bg-gradient-to-t from-[#0B2620] via-[#0B2620]/45 to-transparent pointer-events-none" />
 
-              <div className="absolute bottom-0 inset-x-0 p-4 sm:p-5 text-white">
+              <div className="absolute bottom-0 inset-x-0 p-4 sm:p-5 text-white z-10">
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="text-base font-bold text-white group-hover:text-amber-300 transition-colors">
                     {item.title}
@@ -125,38 +131,42 @@ export const PopularCategories: React.FC = () => {
           ))}
         </div>
 
-        {/* 6 Sector Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {POPULAR_CATEGORIES.map((cat) => (
-            <button
-              key={cat.id}
-              onClick={() => handleCategorySelect(cat.title)}
-              className="group text-left p-5 rounded-xl border border-slate-200 bg-[#F6F8F7] hover:bg-white hover:border-emerald-600 hover:shadow-md transition-all flex flex-col justify-between"
-            >
-              <div>
-                <div className="flex items-center justify-between mb-3">
-                  <div className="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center group-hover:bg-emerald-700 group-hover:text-white transition-colors">
-                    {CATEGORY_ICONS[cat.iconName]}
+        {/* 8 Sector Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {POPULAR_CATEGORIES.map((cat) => {
+            const liveCount = categoryCounts[cat.title] ?? cat.count;
+            return (
+              <button
+                key={cat.id}
+                onMouseMove={handleSpotlightMove}
+                onClick={() => handleCategorySelect(cat.title)}
+                className="card-lift cursor-option hover-spotlight group text-left p-5 rounded-xl border border-slate-200 bg-[#F6F8F7] hover:bg-white hover:border-emerald-600 hover:shadow-md transition-all flex flex-col justify-between"
+              >
+                <div className="relative z-10">
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center group-hover:bg-emerald-700 group-hover:text-white group-hover:scale-110 group-hover:-rotate-3 transition-all duration-200">
+                      {CATEGORY_ICONS[cat.iconName]}
+                    </div>
+                    <span className="text-xs font-semibold text-slate-500 font-mono tabular-nums group-hover:text-emerald-700 transition-colors">
+                      {liveCount} Openings
+                    </span>
                   </div>
-                  <span className="text-xs font-semibold text-slate-500 font-mono tabular-nums group-hover:text-emerald-700 transition-colors">
-                    {cat.count} Openings
-                  </span>
+
+                  <h3 className="text-base font-semibold text-slate-900 group-hover:text-emerald-900 transition-colors">
+                    {cat.title}
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-1.5 leading-relaxed line-clamp-2">
+                    {cat.description}
+                  </p>
                 </div>
 
-                <h3 className="text-base font-semibold text-slate-900 group-hover:text-emerald-900 transition-colors">
-                  {cat.title}
-                </h3>
-                <p className="text-xs text-slate-500 mt-1.5 leading-relaxed line-clamp-2">
-                  {cat.description}
-                </p>
-              </div>
-
-              <div className="mt-4 pt-3 border-t border-slate-200/70 flex items-center justify-between text-xs font-semibold text-emerald-700">
-                <span>Browse Jobs</span>
-                <ArrowUpRight className="w-4 h-4 transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-              </div>
-            </button>
-          ))}
+                <div className="relative z-10 mt-4 pt-3 border-t border-slate-200/70 flex items-center justify-between text-xs font-semibold text-emerald-700">
+                  <span>Browse Jobs</span>
+                  <ArrowUpRight className="w-4 h-4 transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                </div>
+              </button>
+            );
+          })}
         </div>
       </div>
     </section>

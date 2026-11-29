@@ -9,20 +9,28 @@ import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { PopularCategories } from './components/PopularCategories';
 import { FeaturedJobsSection } from './components/FeaturedJobsSection';
+import { SuccessStoriesSection } from './components/SuccessStoriesSection';
 import { AIExplainerSection } from './components/AIExplainerSection';
 import { FindJobsView } from './components/FindJobsView';
+import { SkillHubView } from './components/SkillHubView';
+import { CareerToolsView } from './components/CareerToolsView';
 import { CandidateDashboard } from './components/CandidateDashboard';
 import { AboutProjectView } from './components/AboutProjectView';
 import { AdminConsoleView } from './components/AdminConsoleView';
 import { JobDetailsModal } from './components/JobDetailsModal';
 import { ApplyJobModal } from './components/ApplyJobModal';
+import { JobCompareModal } from './components/JobCompareModal';
+import { QuickCommandModal } from './components/QuickCommandModal';
 import { AuthPage } from './components/AuthPage';
 import { SkillTestTabView } from './components/SkillTestTabView';
 import { Footer } from './components/Footer';
+import { ScrollProgressBar } from './components/ScrollProgressBar';
+import { getPageTheme } from './utils/pageTheme';
 import { CheckCircle2, AlertCircle, Info } from 'lucide-react';
 
 const AppContent: React.FC = () => {
   const { activeView, notification } = useJobContext();
+  const theme = getPageTheme(activeView);
 
   if (activeView === 'skill-test') {
     return (
@@ -33,7 +41,10 @@ const AppContent: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6F8F7] text-slate-800 antialiased font-sans">
+    <div
+      data-page-theme={theme.id}
+      className={`min-h-screen flex flex-col ${theme.canvasClass} text-slate-800 antialiased font-sans transition-colors duration-300`}
+    >
       {/* Toast Notification */}
       {notification && (
         <div className="fixed bottom-5 right-5 z-50 animate-in fade-in slide-in-from-bottom-2 duration-200">
@@ -58,21 +69,27 @@ const AppContent: React.FC = () => {
         </div>
       )}
 
-      {/* Navigation */}
+      {/* Navigation & Scroll Progress */}
       <Navbar />
+      <ScrollProgressBar />
 
       {/* Main View Router */}
-      <div className="flex-1">
+      <div className="flex-1 animate-view-enter" key={activeView}>
         {activeView === 'home' && (
           <main>
             <HeroSection />
             <PopularCategories />
             <FeaturedJobsSection />
+            <SuccessStoriesSection />
             <AIExplainerSection />
           </main>
         )}
 
         {activeView === 'jobs' && <FindJobsView />}
+
+        {activeView === 'skills' && <SkillHubView />}
+
+        {activeView === 'tools' && <CareerToolsView />}
 
         {activeView === 'dashboard' && <CandidateDashboard />}
 
@@ -86,6 +103,8 @@ const AppContent: React.FC = () => {
       {/* Interactive Global Modals */}
       <JobDetailsModal />
       <ApplyJobModal />
+      <JobCompareModal />
+      <QuickCommandModal />
 
       {/* Footer */}
       <Footer />

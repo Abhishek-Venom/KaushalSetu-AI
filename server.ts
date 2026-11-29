@@ -5,6 +5,20 @@ import path from 'node:path';
 import { createServer as createViteServer } from 'vite';
 import { createAuthStore, StoreError } from './server/store.ts';
 import { createCaptchaService } from './server/captcha.ts';
+import {
+  AiServiceError,
+  mergeUserContext,
+  validateCareerCoachInput,
+  validateCoverNoteInput,
+  validateMockInterviewInput,
+  validateRoadmapInput,
+} from './server/aiHelpers.ts';
+import {
+  generateBridgeRoadmap,
+  generateCareerCoachReply,
+  generateMockInterviewStep,
+  generateTailoredCoverNote,
+} from './server/ai.ts';
 import type { UserProfile } from './src/types/index.ts';
 
 interface AuthenticatedRequest extends Request {
@@ -481,9 +495,86 @@ async function startServer() {
     }
   });
 
+  // Server-Side Gemini AI Career Features
+  const getOptionalAuthUser = (req: Request): UserProfile | undefined => {
+    const { token } = extractToken(req);
+    const session = store.getSessionData(token);
+    return session.user || undefined;
+  };
+
+  app.post('/api/ai/career-coach', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const parsed = validateCareerCoachInput(req.body);
+      const enriched = mergeUserContext(parsed, getOptionalAuthUser(req));
+      const reply = await generateCareerCoachReply(enriched);
+      res.json(reply);
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.post('/api/ai/mock-interview', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const parsed = validateMockInterviewInput(req.body);
+      const authUser = getOptionalAuthUser(req);
+      const enriched = authUser
+        ? {
+            ...parsed,
+            state: parsed.state || authUser.state,
+            district: parsed.district || authUser.district,
+          }
+        : parsed;
+      const reply = await generateMockInterviewStep(enriched);
+      res.json(reply);
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.post('/api/ai/cover-note', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const parsed = validateCoverNoteInput(req.body);
+      const authUser = getOptionalAuthUser(req);
+      const enriched = mergeUserContext(parsed, authUser);
+      if (authUser && !enriched.candidateName) {
+        enriched.candidateName = authUser.name;
+      }
+      const reply = await generateTailoredCoverNote(enriched);
+      res.json(reply);
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  app.post('/api/ai/roadmap', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const parsed = validateRoadmapInput(req.body);
+      const authUser = getOptionalAuthUser(req);
+      const enriched = authUser
+        ? {
+            ...parsed,
+            state: parsed.state || authUser.state,
+            district: parsed.district || authUser.district,
+            acquiredSkills:
+              parsed.acquiredSkills && parsed.acquiredSkills.length > 0
+                ? parsed.acquiredSkills
+                : authUser.skills,
+          }
+        : parsed;
+      const reply = await generateBridgeRoadmap(enriched);
+      res.json(reply);
+    } catch (err) {
+      next(err);
+    }
+  });
+
   app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
     if (err instanceof StoreError) {
       res.status(err.statusCode).json({ error: err.message });
+      return;
+    }
+    if (err instanceof AiServiceError) {
+      res.status(err.statusCode).json({ error: err.message, code: err.code });
       return;
     }
     res.status(500).json({ error: 'Internal server error.' });

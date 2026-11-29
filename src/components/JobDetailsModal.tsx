@@ -25,6 +25,7 @@ export const JobDetailsModal: React.FC = () => {
     setSelectedJob,
     setApplyJobModal,
     currentUser,
+    sessionToken,
     toggleSaveJob,
     isJobSaved,
     applications,
@@ -165,7 +166,7 @@ export const JobDetailsModal: React.FC = () => {
                       {matchResult.missingSkills.map((s) => (
                         <a
                           key={s}
-                          href={buildSkillTestTabUrl(s)}
+                          href={buildSkillTestTabUrl(s, sessionToken)}
                           target="_blank"
                           rel="noopener noreferrer"
                           title="Open proctored skill test in new tab to verify & add"

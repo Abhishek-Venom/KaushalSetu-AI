@@ -41,7 +41,7 @@ interface SignupErrors {
 }
 
 export const AuthPage: React.FC = () => {
-  const { authMode, setAuthMode, loginUser, signupUser, setActiveView } = useJobContext();
+  const { jobs, authMode, setAuthMode, loginUser, signupUser, setActiveView } = useJobContext();
 
   const [loginIdentifier, setLoginIdentifier] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
@@ -325,7 +325,7 @@ export const AuthPage: React.FC = () => {
               <div className="absolute inset-0 bg-gradient-to-t from-[#0B2620]/90 via-transparent to-transparent" />
               <div className="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between text-[11px]">
                 <span className="font-semibold text-white">36 States &amp; UTs Mapped</span>
-                <span className="font-mono text-amber-300 font-bold">18+ Active Roles</span>
+                <span className="font-mono text-amber-300 font-bold">{jobs.length}+ Active Roles</span>
               </div>
             </div>
 

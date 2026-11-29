@@ -9,11 +9,12 @@ export const AboutProjectView: React.FC = () => {
   const [imgError, setImgError] = useState(false);
 
   return (
-    <div className="bg-[#F6F8F7] min-h-screen py-10">
+    <div className="min-h-screen py-10">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        {/* Header Hero */}
-        <div className="bg-[#0B2620] text-white rounded-2xl p-6 sm:p-8 border border-[#1A433A] shadow-md">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        {/* Olive Bronze Header Hero */}
+        <div className="relative bg-gradient-to-br from-[#1C2A1A] via-[#263B23] to-[#2F4A2B] text-white rounded-2xl p-6 sm:p-8 border border-[#3B5936] shadow-md overflow-hidden">
+          <div className="hero-mesh-grid hero-spotlight absolute inset-0 pointer-events-none" aria-hidden="true" />
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch relative z-10">
             <div className="lg:col-span-7 flex flex-col justify-center">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/35 text-amber-300 text-xs font-semibold mb-3 self-start">
                 <GraduationCap className="w-3.5 h-3.5" />
@@ -59,8 +60,8 @@ export const AboutProjectView: React.FC = () => {
 
         {/* Core Pillars Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
-            <div className="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center mb-3">
+          <div className="card-lift bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
+            <div className="w-10 h-10 rounded-lg bg-lime-50 text-lime-800 flex items-center justify-center mb-3">
               <Code2 className="w-5 h-5" />
             </div>
             <h3 className="text-sm font-bold text-slate-900 mb-1.5">Algorithmic Skill Matching</h3>
@@ -69,8 +70,8 @@ export const AboutProjectView: React.FC = () => {
             </p>
           </div>
 
-          <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
-            <div className="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center mb-3">
+          <div className="card-lift bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
+            <div className="w-10 h-10 rounded-lg bg-lime-50 text-lime-800 flex items-center justify-center mb-3">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <h3 className="text-sm font-bold text-slate-900 mb-1.5">Transparent Skill Gap Diagnostic</h3>
@@ -79,13 +80,13 @@ export const AboutProjectView: React.FC = () => {
             </p>
           </div>
 
-          <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
-            <div className="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center mb-3">
+          <div className="card-lift bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
+            <div className="w-10 h-10 rounded-lg bg-lime-50 text-lime-800 flex items-center justify-center mb-3">
               <Database className="w-5 h-5" />
             </div>
             <h3 className="text-sm font-bold text-slate-900 mb-1.5">Rural-Friendly Verified Jobs</h3>
             <p className="text-xs text-slate-600 leading-relaxed">
-              Features 18+ verified fresher roles and internships from startups and organizations actively recruiting outside metro centers.
+              Features 38+ verified fresher roles and internships from startups and organizations actively recruiting outside metro centers.
             </p>
           </div>
         </div>

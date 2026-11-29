@@ -1,17 +1,19 @@
 import React from 'react';
 import { useJobContext } from '../context/JobContext';
+import { getPageTheme } from '../utils/pageTheme';
 import { BrandLogo } from './BrandLogo';
 
 export const Footer: React.FC = () => {
-  const { setActiveView } = useJobContext();
+  const { activeView, setActiveView } = useJobContext();
+  const theme = getPageTheme(activeView);
 
-  const handleNav = (view: 'home' | 'jobs' | 'dashboard' | 'about' | 'admin') => {
+  const handleNav = (view: 'home' | 'jobs' | 'skills' | 'tools' | 'dashboard' | 'about' | 'admin') => {
     setActiveView(view);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
-    <footer className="bg-[#0B2620] text-[#CBE3DC] border-t border-[#1A433A] text-xs">
+    <footer className={`${theme.footerClass} border-t text-xs transition-colors duration-300`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {/* Brand & Mission */}
@@ -51,6 +53,22 @@ export const Footer: React.FC = () => {
                   className="text-[#A8CBC2] hover:text-amber-300 transition-colors"
                 >
                   Find Jobs & Internships
+                </button>
+              </li>
+              <li>
+                <button
+                  onClick={() => handleNav('skills')}
+                  className="text-[#A8CBC2] hover:text-amber-300 transition-colors"
+                >
+                  Skill Hub &amp; Assessments
+                </button>
+              </li>
+              <li>
+                <button
+                  onClick={() => handleNav('tools')}
+                  className="text-[#A8CBC2] hover:text-amber-300 transition-colors"
+                >
+                  Career Tools &amp; Salary Estimator
                 </button>
               </li>
               <li>
